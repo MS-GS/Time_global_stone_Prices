@@ -3,7 +3,7 @@
 // Colours describe the catalogue appearance and do not certify mineral composition.
 window.STONE_PRODUCTS = [
   {
-    id: 'white', code: 'A-01', img: 'assets/images/white-pebbles.jpeg', category: 'decorative',
+    id: 'white', code: 'A-01', img: 'assets/images/white crystal.jpeg', category: 'decorative',
     prices: [116, 136, 168], tl: [4000, 5000, 6500], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'White pebbles', ar: 'حصى أبيض', tr: 'Beyaz çakıl' },
     desc: {
@@ -15,7 +15,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'black', code: 'A-02', img: 'assets/images/black-pebbles.jpeg', category: 'decorative',
+    id: 'black', code: 'A-02', img: 'assets/images/blackstorm.jpeg', category: 'decorative',
     prices: [136, 157, 178], tl: [4500, 5500, 7000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Black pebbles', ar: 'حصى أسود', tr: 'Siyah çakıl' },
     desc: {
@@ -87,7 +87,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'pink', code: 'A-08', img: 'assets/images/pink-pebbles.jpeg', category: 'decorative',
+    id: 'pink', code: 'A-08', img: 'assets/images/pink.jpeg', category: 'decorative',
     prices: [null, null, null], tl: [5000, 6000, 7500], sizes: '1–2 · 2–4 · 4–6 · 6–10',
     name: { en: 'Pink pebbles', ar: 'حصى وردي', tr: 'Pembe çakıl' },
     desc: {
@@ -99,7 +99,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'mix', code: 'A-09', img: 'assets/images/mix-pebbles.jpeg', category: 'decorative',
+    id: 'mix', code: 'A-09', img: 'assets/images/mixed pepples.jpeg', category: 'decorative',
     prices: [null, null, null], tl: [5000, 6000, 7500], sizes: '1–2 · 2–4 · 4–6 · 6–10',
     name: { en: 'Mixed pebbles', ar: 'حصى مشكّل', tr: 'Karışık çakıl' },
     desc: {
