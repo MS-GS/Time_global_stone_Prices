@@ -3,7 +3,7 @@
 // Colours describe the catalogue appearance and do not certify mineral composition.
 window.STONE_PRODUCTS = [
   {
-    id: 'white', code: 'A-01', img: 'assets/images/list-white.jpeg', category: 'decorative',
+    id: 'white', code: 'A-01', img: 'assets/images/white-pebbles.jpeg', category: 'decorative',
     prices: [116, 136, 168], tl: [4000, 5000, 6500], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'White pebbles', ar: 'حصى أبيض', tr: 'Beyaz çakıl' },
     desc: {
@@ -15,7 +15,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'black', code: 'A-02', img: 'assets/images/list-black.jpeg', category: 'decorative',
+    id: 'black', code: 'A-02', img: 'assets/images/black-pebbles.jpeg', category: 'decorative',
     prices: [136, 157, 178], tl: [4500, 5500, 7000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Black pebbles', ar: 'حصى أسود', tr: 'Siyah çakıl' },
     desc: {
@@ -27,7 +27,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'maroon', code: 'A-03', img: 'assets/images/list-maroon.jpeg', category: 'decorative',
+    id: 'maroon', code: 'A-03', img: 'assets/images/maroon-pebbles.jpeg', category: 'decorative',
     prices: [136, 157, 178], tl: [4500, 5500, 7000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Maroon pebbles', ar: 'حصى عنابي', tr: 'Bordo çakıl' },
     desc: {
@@ -39,7 +39,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'granite', code: 'A-04', img: 'assets/images/list-granite.jpeg', category: 'natural',
+    id: 'granite', code: 'A-04', img: 'assets/images/granite.jpeg', category: 'natural',
     prices: [157, 178, 200], tl: [6000, 7000, 8500], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Granite', ar: 'جرانيت', tr: 'Granit' },
     desc: {
@@ -51,7 +51,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'rainbow', code: 'A-05', img: 'assets/images/list-rainbow.jpeg', category: 'decorative',
+    id: 'rainbow', code: 'A-05', img: 'assets/images/rainbow-pebbles.jpeg', category: 'decorative',
     prices: [210, 231, 252], tl: [10000, 11000, 12000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Rainbow pebbles', ar: 'حصى متعدد الألوان', tr: 'Gökkuşağı çakılı' },
     desc: {
@@ -63,7 +63,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'green', code: 'A-06', img: 'assets/images/list-green.jpeg', category: 'decorative',
+    id: 'green', code: 'A-06', img: 'assets/images/green-pebbles.jpeg', category: 'decorative',
     prices: [210, 231, 252], tl: [10000, 11000, 12000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Green pebbles', ar: 'حصى أخضر', tr: 'Yeşil çakıl' },
     desc: {
@@ -75,7 +75,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'basalt', code: 'A-07', img: 'assets/images/list-basalt.jpeg', category: 'natural',
+    id: 'basalt', code: 'A-07', img: 'assets/images/basalt.jpeg', category: 'natural',
     prices: [126, 147, 168], tl: [5500, 6500, 8000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Basalt', ar: 'بازلت', tr: 'Bazalt' },
     desc: {
@@ -111,7 +111,7 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'river', code: 'A-10', img: 'assets/images/list-river.jpeg', category: 'natural',
+    id: 'river', code: 'A-10', img: 'assets/images/river-pebbles.jpeg', category: 'natural',
     prices: [84, 105, 136], tl: [3500, 4500, 6000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'River pebbles', ar: 'حصى نهري', tr: 'Dere çakılı' },
     desc: {
@@ -127,7 +127,7 @@ window.STONE_PRODUCTS = [
     }
   },
   {
-    id: 'pumice', code: 'A-11', img: 'assets/images/list-pumice.jpeg', category: 'volcanic',
+    id: 'pumice', code: 'A-11', img: 'assets/images/pumice.jpg', category: 'volcanic',
     prices: [63, 95, null], tl: [3000, 4000, null], sizes: '1–2',
     name: { en: 'Pumice', ar: 'حجر الخفاف (بومزا)', tr: 'Pomza taşı' },
     desc: {
