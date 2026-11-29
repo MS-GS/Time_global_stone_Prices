@@ -1,9 +1,10 @@
 // Existing TIME GLOBAL list prices, preserved exactly; null means no published price.
+// prices: USD per tonne (English, Arabic). tl: the 2026 Turkish TL list per tonne, excl. KDV (Turkish).
 // Colours describe the catalogue appearance and do not certify mineral composition.
 window.STONE_PRODUCTS = [
   {
     id: 'white', code: 'A-01', img: 'assets/images/white-pebbles.jpeg', category: 'decorative',
-    prices: [116, 136, 168], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [116, 136, 168], tl: [4000, 5000, 6500], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'White pebbles', ar: 'حصى أبيض', tr: 'Beyaz çakıl' },
     desc: {
       en: 'Bright white pebbles that stand out next to greenery and dark surfaces. Use them in decorative beds, along garden borders or on top of planters.',
@@ -15,7 +16,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'black', code: 'A-02', img: 'assets/images/black-pebbles.jpeg', category: 'decorative',
-    prices: [136, 157, 178], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [136, 157, 178], tl: [4500, 5500, 7000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Black pebbles', ar: 'حصى أسود', tr: 'Siyah çakıl' },
     desc: {
       en: 'A dark contrast for green plants and light paving. Use these pebbles as decorative ground cover, around borders or in modern planters.',
@@ -27,7 +28,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'maroon', code: 'A-03', img: 'assets/images/maroon-pebbles.jpeg', category: 'decorative',
-    prices: [136, 157, 178], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [136, 157, 178], tl: [4500, 5500, 7000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Maroon pebbles', ar: 'حصى عنابي', tr: 'Bordo çakıl' },
     desc: {
       en: 'Warm burgundy pebbles for a splash of colour around your plants. Try them in decorative beds, contrasting borders or small courtyard areas.',
@@ -39,7 +40,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'granite', code: 'A-04', img: 'assets/images/granite.jpeg', category: 'natural',
-    prices: [157, 178, 200], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [157, 178, 200], tl: [6000, 7000, 8500], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Granite', ar: 'جرانيت', tr: 'Granit' },
     desc: {
       en: 'A speckled stone with a textured, natural look. Use it in rock gardens, decorative beds or along the edges of paved paths.',
@@ -51,7 +52,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'rainbow', code: 'A-05', img: 'assets/images/rainbow-pebbles.jpeg', category: 'decorative',
-    prices: [210, 231, 252], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [210, 231, 252], tl: [10000, 11000, 12000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Rainbow pebbles', ar: 'حصى متعدد الألوان', tr: 'Gökkuşağı çakılı' },
     desc: {
       en: 'A mix of colours for a livelier garden detail. Arrange them in decorative patterns, use them along borders or add them to your favourite planters.',
@@ -63,7 +64,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'green', code: 'A-06', img: 'assets/images/green-pebbles.jpeg', category: 'decorative',
-    prices: [210, 231, 252], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [210, 231, 252], tl: [10000, 11000, 12000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Green pebbles', ar: 'حصى أخضر', tr: 'Yeşil çakıl' },
     desc: {
       en: 'Green pebbles that sit comfortably alongside your plants. Use them around garden borders, in decorative beds or as a top layer in planters.',
@@ -75,7 +76,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'basalt', code: 'A-07', img: 'assets/images/basalt.jpeg', category: 'natural',
-    prices: [126, 147, 168], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [126, 147, 168], tl: [5500, 6500, 8000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Basalt', ar: 'بازلت', tr: 'Bazalt' },
     desc: {
       en: 'Dark volcanic stone with a simple, natural look. Try it in rock gardens, as decorative ground cover or along garden borders.',
@@ -87,7 +88,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'river', code: 'A-08', img: 'assets/images/river-pebbles.jpeg', category: 'natural',
-    prices: [84, 105, 136], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [84, 105, 136], tl: [3500, 4500, 6000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'River pebbles', ar: 'حصى نهري', tr: 'Dere çakılı' },
     desc: {
       en: 'Rounded pebbles in mixed tones for a relaxed, natural look. Use them in dry stream designs, decorative beds or around planted areas.',
@@ -103,7 +104,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'pumice', code: 'A-09', img: 'assets/images/pumice.jpg', category: 'volcanic',
-    prices: [63, 95, null], sizes: '1–2',
+    prices: [63, 95, null], tl: [3000, 4000, null], sizes: '1–2',
     name: { en: 'Pumice', ar: 'حجر الخفاف (بومزا)', tr: 'Pomza taşı' },
     desc: {
       en: 'Light, porous volcanic stone for rock gardens and planters. When the particle size suits the mix, pumice can also add air space to potting mixes.',
@@ -119,7 +120,7 @@ window.STONE_PRODUCTS = [
   },
   {
     id: 'lava', code: 'A-10', img: 'assets/images/broken-lava.jpeg', category: 'volcanic',
-    prices: [230, null, null], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
+    prices: [230, null, null], tl: [null, null, null], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Broken lava', ar: 'لافا مجروشة', tr: 'Kırık lav taşı' },
     desc: {
       en: 'Rough, porous pieces of lava for a different garden texture. Use as decorative stone mulch in rock gardens, dry landscapes or planters.',
