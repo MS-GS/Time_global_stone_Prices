@@ -5,7 +5,7 @@ window.STONE_I18N = {
     skip: 'Skip to stones',
     announcement: 'A natural touch for your garden.',
     announcementEnd: '2026 STONE COLLECTION',
-    brandSub: 'NATURAL STONE',
+    brandSub: 'STONE',
     navCollection: 'Stones',
     navGuide: 'Stone guide',
     navContact: 'Let’s talk',
@@ -80,7 +80,7 @@ window.STONE_I18N = {
     navLabel: 'Main navigation',
     categoriesLabel: 'Stone categories',
     orderInfo: 'Order information',
-    homeLabel: 'TIME GLOBAL home',
+    homeLabel: 'Time Global Stone home',
     languageMenuLabel: 'Choose your language',
     currentLanguageLabel: 'Change language'
   },
@@ -90,7 +90,7 @@ window.STONE_I18N = {
     skip: 'انتقل إلى الأحجار',
     announcement: 'لمسة طبيعية لحديقتك.',
     announcementEnd: 'مجموعة الأحجار 2026',
-    brandSub: 'أحجار طبيعية',
+    brandSub: 'STONE',
     navCollection: 'الأحجار',
     navGuide: 'دليل الأحجار',
     navContact: 'تواصل معنا',
@@ -165,7 +165,7 @@ window.STONE_I18N = {
     navLabel: 'التنقل الرئيسي',
     categoriesLabel: 'فئات الأحجار',
     orderInfo: 'معلومات الطلب',
-    homeLabel: 'الصفحة الرئيسية لـ TIME GLOBAL',
+    homeLabel: 'الصفحة الرئيسية لـ Time Global Stone',
     languageMenuLabel: 'اختر لغتك',
     currentLanguageLabel: 'تغيير اللغة'
   },
@@ -175,7 +175,7 @@ window.STONE_I18N = {
     skip: 'Taşlara geç',
     announcement: 'Bahçenize doğal bir dokunuş.',
     announcementEnd: '2026 TAŞ KOLEKSİYONU',
-    brandSub: 'DOĞAL TAŞ',
+    brandSub: 'STONE',
     navCollection: 'Taşlar',
     navGuide: 'Taş rehberi',
     navContact: 'İletişim',
@@ -250,7 +250,7 @@ window.STONE_I18N = {
     navLabel: 'Ana gezinme',
     categoriesLabel: 'Taş kategorileri',
     orderInfo: 'Sipariş bilgileri',
-    homeLabel: 'TIME GLOBAL ana sayfa',
+    homeLabel: 'Time Global Stone ana sayfa',
     languageMenuLabel: 'Dilinizi seçin',
     currentLanguageLabel: 'Dili değiştir'
   }

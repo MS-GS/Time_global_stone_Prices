@@ -91,7 +91,7 @@
     const rateValue = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 4, maximumFractionDigits: 4 }).format(pricing.usdTry);
     $('exchangeRateDetails').textContent = t('fxReference').replace('{date}', rateDate).replace('{rate}', rateValue);
     $('exchangeRateSource').href = pricing.source;
-    document.title = `TIME GLOBAL — ${t('navCollection')} · ${t('unit')}`;
+    document.title = `Time Global Stone — ${t('navCollection')} · ${t('unit')}`;
     renderGrid();
     if (remember) {
       try { localStorage.setItem(storageKey, language); } catch { /* A language choice still works when storage is blocked. */ }
