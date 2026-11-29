@@ -5,7 +5,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'white', code: 'A-01', img: 'assets/images/white crystal.jpeg', category: 'decorative',
     prices: [116, 136, 168], tl: [4000, 5000, 6500], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
-    name: { en: 'White pebbles', ar: 'حصى أبيض', tr: 'Beyaz çakıl' },
+    name: { en: 'White Crystal', ar: 'وايت كريستال (أبيض)', tr: 'White Kristal (Beyaz)' },
     desc: {
       en: 'Bright white pebbles that stand out next to greenery and dark surfaces. Use them in decorative beds, along garden borders or on top of planters.',
       ar: 'حصى أبيض يبرز بجانب النباتات والأسطح الداكنة. استخدمه لتزيين الأحواض وتحديد حواف الحديقة وتغطية سطح الأصص.',
@@ -17,7 +17,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'black', code: 'A-02', img: 'assets/images/blackstorm.jpeg', category: 'decorative',
     prices: [136, 157, 178], tl: [4500, 5500, 7000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
-    name: { en: 'Black pebbles', ar: 'حصى أسود', tr: 'Siyah çakıl' },
+    name: { en: 'Black Storm', ar: 'بلاك ستورم (أسود وأبيض)', tr: 'Black Storm (Siyah Beyaz)' },
     desc: {
       en: 'A dark contrast for green plants and light paving. Use these pebbles as decorative ground cover, around borders or in modern planters.',
       ar: 'حصى داكن يبرز جمال النباتات والأرضيات الفاتحة. يناسب تغطية الأرض للزينة وتحديد الأحواض وتنسيق الأصص العصرية.',
@@ -29,7 +29,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'maroon', code: 'A-03', img: 'assets/images/maroon-pebbles.jpeg', category: 'decorative',
     prices: [136, 157, 178], tl: [4500, 5500, 7000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
-    name: { en: 'Maroon pebbles', ar: 'حصى عنابي', tr: 'Bordo çakıl' },
+    name: { en: 'Maroon', ar: 'عنابي', tr: 'Maroon (Bordo)' },
     desc: {
       en: 'Warm burgundy pebbles for a splash of colour around your plants. Try them in decorative beds, contrasting borders or small courtyard areas.',
       ar: 'حصى عنابي دافئ يضيف لوناً جميلاً حول النباتات. جرّبه في أحواض الزينة أو لتحديد الحواف بلون مختلف أو لتزيين الفناء.',
@@ -53,7 +53,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'rainbow', code: 'A-05', img: 'assets/images/rainbow-pebbles.jpeg', category: 'decorative',
     prices: [210, 231, 252], tl: [10000, 11000, 12000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
-    name: { en: 'Rainbow pebbles', ar: 'حصى متعدد الألوان', tr: 'Gökkuşağı çakılı' },
+    name: { en: 'Rainbow', ar: 'رينبو (قوس قزح)', tr: 'Rainbow (Gökkuşağı Taşı)' },
     desc: {
       en: 'A mix of colours for a livelier garden detail. Arrange them in decorative patterns, use them along borders or add them to your favourite planters.',
       ar: 'مزيج من الألوان يضيف حيوية للحديقة. رتّبه بأشكال زخرفية أو استخدمه لتلوين الحواف وتزيين الأصص.',
@@ -65,7 +65,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'green', code: 'A-06', img: 'assets/images/green-pebbles.jpeg', category: 'decorative',
     prices: [210, 231, 252], tl: [10000, 11000, 12000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
-    name: { en: 'Green pebbles', ar: 'حصى أخضر', tr: 'Yeşil çakıl' },
+    name: { en: 'Green Angel', ar: 'جرين أنجل (أخضر وأبيض)', tr: 'Green Angel (Yeşil Beyaz)' },
     desc: {
       en: 'Green pebbles that sit comfortably alongside your plants. Use them around garden borders, in decorative beds or as a top layer in planters.',
       ar: 'حصى أخضر ينسجم مع النباتات حوله. يناسب حواف الحديقة وأحواض الزينة، ويمكن استخدامه لتغطية سطح الأصص.',
@@ -77,7 +77,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'basalt', code: 'A-07', img: 'assets/images/basalt.jpeg', category: 'natural',
     prices: [126, 147, 168], tl: [5500, 6500, 8000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
-    name: { en: 'Basalt', ar: 'بازلت', tr: 'Bazalt' },
+    name: { en: 'Basalt', ar: 'بازلت', tr: 'Bazalt (Siyah)' },
     desc: {
       en: 'Dark volcanic stone with a simple, natural look. Try it in rock gardens, as decorative ground cover or along garden borders.',
       ar: 'حجر بركاني داكن بمظهر طبيعي وبسيط. جرّبه في الحدائق الصخرية أو لتغطية الأرض للزينة أو تحديد حواف الأحواض.',
@@ -89,7 +89,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'pink', code: 'A-08', img: 'assets/images/pink.jpeg', category: 'decorative',
     prices: [null, null, null], tl: [5000, 6000, 7500], sizes: '1–2 · 2–4 · 4–6 · 6–10',
-    name: { en: 'Pink pebbles', ar: 'حصى وردي', tr: 'Pembe çakıl' },
+    name: { en: 'Pink', ar: 'وردي', tr: 'Pink (Pembe)' },
     desc: {
       en: 'Soft pink stones with a textured, porous surface. A warm, gentle colour for decorative beds, garden borders and planter tops.',
       ar: 'أحجار وردية ناعمة اللون بسطح مسامي وملمس مميز. لون دافئ وهادئ لأحواض الزينة وحواف الحديقة وسطح الأصص.',
@@ -101,7 +101,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'mix', code: 'A-09', img: 'assets/images/mixed pepples.jpeg', category: 'decorative',
     prices: [null, null, null], tl: [5000, 6000, 7500], sizes: '1–2 · 2–4 · 4–6 · 6–10',
-    name: { en: 'Mixed pebbles', ar: 'حصى مشكّل', tr: 'Karışık çakıl' },
+    name: { en: 'Mix', ar: 'مشكّل', tr: 'Mix (Karışık)' },
     desc: {
       en: 'A blend of white, grey and pink stones for a lively, natural mix. Use it in decorative beds, along paths or around planted areas.',
       ar: 'مزيج من الأحجار البيضاء والرمادية والوردية لمظهر طبيعي حيوي. استخدمه في أحواض الزينة أو على جوانب الممرات أو حول المساحات المزروعة.',
@@ -113,7 +113,7 @@ window.STONE_PRODUCTS = [
   {
     id: 'river', code: 'A-10', img: 'assets/images/river-pebbles.jpeg', category: 'natural',
     prices: [84, 105, 136], tl: [3500, 4500, 6000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
-    name: { en: 'River pebbles', ar: 'حصى نهري', tr: 'Dere çakılı' },
+    name: { en: 'River Pebble', ar: 'حصى نهري', tr: 'River Pebble (Dere Çakılı)' },
     desc: {
       en: 'Rounded pebbles in mixed tones for a relaxed, natural look. Use them in dry stream designs, decorative beds or around planted areas.',
       ar: 'حصى مستدير بدرجات متنوعة ومظهر طبيعي هادئ. استخدمه لتنسيق المجاري الجافة أو في أحواض الزينة أو حول المساحات المزروعة.',
