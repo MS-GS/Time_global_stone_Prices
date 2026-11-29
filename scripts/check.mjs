@@ -9,7 +9,8 @@ const languages = ['en', 'ar', 'tr'];
 const expectedPrices = [
   [116, 136, 168], [136, 157, 178], [136, 157, 178],
   [157, 178, 200], [210, 231, 252], [210, 231, 252],
-  [126, 147, 168], [84, 105, 136], [63, 95, null], [230, null, null]
+  [126, 147, 168], [null, null, null], [null, null, null],
+  [84, 105, 136], [63, 95, null], [230, null, null]
 ];
 const errors = [];
 let checks = 0;
@@ -95,11 +96,11 @@ await check('English, Arabic and Turkish translations are complete', () => {
   }
 });
 
-await check('All ten products preserve the original USD/tonne prices', () => {
+await check('All twelve products preserve the original USD/tonne prices', () => {
   const products = context.window.STONE_PRODUCTS;
   assert.ok(Array.isArray(products), 'window.STONE_PRODUCTS missing');
-  assert.equal(products.length, 10);
-  assert.equal(new Set(products.map(product => product.id)).size, 10, 'Duplicate product ids');
+  assert.equal(products.length, 12);
+  assert.equal(new Set(products.map(product => product.id)).size, 12, 'Duplicate product ids');
   for (let index = 0; index < products.length; index += 1) {
     const product = products[index];
     const code = `A-${String(index + 1).padStart(2, '0')}`;

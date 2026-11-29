@@ -87,7 +87,31 @@ window.STONE_PRODUCTS = [
     note: { en: '', ar: '', tr: '' }
   },
   {
-    id: 'river', code: 'A-08', img: 'assets/images/river-pebbles.jpeg', category: 'natural',
+    id: 'pink', code: 'A-08', img: 'assets/images/pink-pebbles.jpeg', category: 'decorative',
+    prices: [null, null, null], tl: [5000, 6000, 7500], sizes: '1–2 · 2–4 · 4–6 · 6–10',
+    name: { en: 'Pink pebbles', ar: 'حصى وردي', tr: 'Pembe çakıl' },
+    desc: {
+      en: 'Soft pink stones with a textured, porous surface. A warm, gentle colour for decorative beds, garden borders and planter tops.',
+      ar: 'أحجار وردية ناعمة اللون بسطح مسامي وملمس مميز. لون دافئ وهادئ لأحواض الزينة وحواف الحديقة وسطح الأصص.',
+      tr: 'Dokulu, gözenekli yüzeye sahip yumuşak pembe taşlar. Dekoratif tarhlar, bahçe kenarları ve saksı üstleri için sıcak ve sakin bir renk.'
+    },
+    uses: { en: ['Decorative beds', 'Garden borders', 'Planter tops'], ar: ['أحواض الزينة', 'حدود الحدائق', 'سطح الأصص'], tr: ['Dekoratif tarhlar', 'Bahçe bordürleri', 'Saksı üstleri'] },
+    note: { en: '', ar: '', tr: '' }
+  },
+  {
+    id: 'mix', code: 'A-09', img: 'assets/images/mix-pebbles.jpeg', category: 'decorative',
+    prices: [null, null, null], tl: [5000, 6000, 7500], sizes: '1–2 · 2–4 · 4–6 · 6–10',
+    name: { en: 'Mixed pebbles', ar: 'حصى مشكّل', tr: 'Karışık çakıl' },
+    desc: {
+      en: 'A blend of white, grey and pink stones for a lively, natural mix. Use it in decorative beds, along paths or around planted areas.',
+      ar: 'مزيج من الأحجار البيضاء والرمادية والوردية لمظهر طبيعي حيوي. استخدمه في أحواض الزينة أو على جوانب الممرات أو حول المساحات المزروعة.',
+      tr: 'Beyaz, gri ve pembe taşların canlı ve doğal bir karışımı. Dekoratif tarhlarda, yol kenarlarında veya bitkili alanların çevresinde kullanabilirsiniz.'
+    },
+    uses: { en: ['Decorative beds', 'Path edging', 'Planted areas'], ar: ['أحواض الزينة', 'حواف الممرات', 'المساحات المزروعة'], tr: ['Dekoratif tarhlar', 'Yol kenarları', 'Bitkili alanlar'] },
+    note: { en: '', ar: '', tr: '' }
+  },
+  {
+    id: 'river', code: 'A-10', img: 'assets/images/river-pebbles.jpeg', category: 'natural',
     prices: [84, 105, 136], tl: [3500, 4500, 6000], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'River pebbles', ar: 'حصى نهري', tr: 'Dere çakılı' },
     desc: {
@@ -103,7 +127,7 @@ window.STONE_PRODUCTS = [
     }
   },
   {
-    id: 'pumice', code: 'A-09', img: 'assets/images/pumice.jpg', category: 'volcanic',
+    id: 'pumice', code: 'A-11', img: 'assets/images/pumice.jpg', category: 'volcanic',
     prices: [63, 95, null], tl: [3000, 4000, null], sizes: '1–2',
     name: { en: 'Pumice', ar: 'حجر الخفاف (بومزا)', tr: 'Pomza taşı' },
     desc: {
@@ -119,7 +143,7 @@ window.STONE_PRODUCTS = [
     }
   },
   {
-    id: 'lava', code: 'A-10', img: 'assets/images/broken-lava.jpeg', category: 'volcanic',
+    id: 'lava', code: 'A-12', img: 'assets/images/broken-lava.jpeg', category: 'volcanic',
     prices: [230, null, null], tl: [null, null, null], sizes: '1–2 · 2–4 · 4–6 · 6–8 · 10–15–20',
     name: { en: 'Broken lava', ar: 'لافا مجروشة', tr: 'Kırık lav taşı' },
     desc: {
