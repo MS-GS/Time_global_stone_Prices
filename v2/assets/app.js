@@ -14,6 +14,9 @@
   });
   $$('#nav a').forEach((a) => a.addEventListener('click', () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }));
 
+  // Everything below is the homepage quote area; product pages stop here.
+  if (!$('#quoteForm')) return;
+
   // Quote lines (one or more products in one request)
   const lines = $('#lines');
   const tpl = $('#lineTpl');
@@ -43,15 +46,10 @@
     renumber();
     return line;
   };
-  addLine();
+  // A product page's quote button opens the homepage with ?product=<id>
+  const wanted = new URLSearchParams(location.search).get('product');
+  addLine(D.products.some((p) => p.id === wanted) ? { product: wanted } : {});
   $('#addLine').addEventListener('click', () => $('[name="product"]', addLine()).focus());
-
-  // Product cards preselect the product in the first empty line
-  $$('[data-quote-product]').forEach((a) => a.addEventListener('click', () => {
-    const free = $$('.line', lines).find((l) => !$('[name="tonnes"]', l).value) || addLine();
-    $('[name="product"]', free).value = a.dataset.quoteProduct;
-    fillSizes(free);
-  }));
 
   // Quantity calculator: area (m²) × depth (m) × bulk density (t/m³)
   const calc = $('#calcForm');

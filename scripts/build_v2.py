@@ -6,7 +6,10 @@ To add a language, add an entry to LANGS and a block to T with the same keys.
 """
 import json
 from html import escape
+from urllib.parse import quote
 from pathlib import Path
+
+from v2_products import FOLDER, PAGE, PRODUCT_TEXT
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'v2'
@@ -251,7 +254,7 @@ T = {
 SECTIONS = ['top', 'about', 'products', 'production', 'packaging', 'applications', 'export', 'blog', 'contact']
 MARK = ('<svg viewBox="0 0 606 640" aria-hidden="true"><path d="M12 132H350V627H218V242H12Z" fill="currentColor"/>'
         '<rect x="366" y="10" width="228" height="112" fill="#b00604"/></svg>')
-ICON = lambda name: f'<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><use href="../../assets/icons/social.svg#{name}"></use></svg>'
+ICON = lambda name, root='../': f'<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><use href="{root}../assets/icons/social.svg#{name}"></use></svg>'
 PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>'
 CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4Z"/><circle cx="12" cy="13" r="4"/></svg>'
 MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
@@ -278,12 +281,182 @@ def map_svg(m):
             f'{lines}{dots}<circle cx="{bx}" cy="{by}" r="16" fill="#ffffff1f"/><circle cx="{bx}" cy="{by}" r="7" fill="#fff"/>'
             f'<text x="{bx}" y="{by + 32}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">{e(m["bursa"])}</text></svg>')
 
+LOGO = f'<span class="logo-text"><span>TIME <b>GLOBAL</b></span><small>STONE</small></span>'
+
+
+def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image=None):
+    """<head> shared by every page. root: relative path from the page to v2/."""
+    t = T[lang]
+    locale = LANGS[lang][2]
+    alternates = ''.join(f'\n  <link rel="alternate" hreflang="{l}" href="{u}">' for l, u in alt_urls.items())
+    alternates += f'\n  <link rel="alternate" hreflang="x-default" href="{alt_urls["en"]}">'
+    fonts = 'family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800' + ('&family=Noto+Sans+Arabic:wght@400;500;600;700;800' if lang == 'ar' else '')
+    lds = ''.join(f'\n  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' for ld in ld_list)
+    pre = f'\n  <link rel="preload" as="image" href="{preload}">' if preload else ''
+    return f"""<!doctype html>
+<html lang="{lang}" dir="{LANGS[lang][1]}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{e(title)}</title>
+  <meta name="description" content="{e(desc)}">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#0d1626">
+  <link rel="canonical" href="{url}">{alternates}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Time Global Stone">
+  <meta property="og:title" content="{e(title)}">
+  <meta property="og:description" content="{e(desc)}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{og_image or BASE + 'img/hero.jpg'}">
+  <meta property="og:locale" content="{locale.replace('-', '_')}">
+  <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{root}../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{root}assets/style.css?v=4">{pre}{lds}
+</head>
+<body>"""
+
+
+def header(lang, root, home, lang_urls):
+    """Skip link, preview bar and site header. home: '' on the homepage, else the relative path to it."""
+    t = T[lang]
+    nav = ''.join(f'<a href="{home}#{s}">{e(n)}</a>' for s, n in zip(SECTIONS, t['nav']))
+    langs = ''.join(f'<a href="{u}" hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{l.upper()}</a>' for l, u in lang_urls.items())
+    return f"""  <a class="skip" href="#main">{e(t["skip"])}</a>
+  <div class="preview-bar">{e(t["preview"])}</div>
+  <header class="header" id="top">
+    <div class="wrap header-row">
+      <a class="logo" href="{home or '#top'}" aria-label="Time Global Stone">{MARK}{LOGO}</a>
+      <nav class="nav" id="nav" aria-label="{e(t["menu"])}">{nav}</nav>
+      <div class="header-tools">
+        <div class="lang" aria-label="Language">{langs}</div>
+        <a class="btn btn-navy btn-sm" href="{home}#quote">{e(t["navQuote"])}</a>
+        <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="{e(t["menu"])}"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>"""
+
+
+def footer(lang, home, root, data):
+    t = T[lang]
+    pages = ''.join(f'<li><a href="{home}#{s}">{e(n)}</a></li>' for s, n in list(zip(SECTIONS, t['nav']))[1:])
+    legal = ''.join(f'<li><a href="{home}#kvkk">{e(x)}</a></li>' for x in t['legal'])
+    return f"""  <footer class="footer" id="kvkk">
+    <div class="wrap">
+      <div class="footer-top">
+        <div><a class="logo" href="{home or '#top'}" aria-label="Time Global Stone">{MARK}{LOGO}</a><p>{e(t["fAbout"])}</p></div>
+        <div><h3>{e(t["fLinks"])}</h3><ul>{pages}</ul></div>
+        <div><h3>{e(t["fLegal"])}</h3><ul>{legal}</ul></div>
+      </div>
+      <div class="footer-bottom"><span>{e(t["rights"])}</span><span>{e(t["made"])}</span></div>
+    </div>
+  </footer>
+
+  <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp", root)}</a>
+  <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
+  <script src="{root}assets/app.js?v=4" defer></script>
+</body>
+</html>
+"""
+
+
+def card(prod, lang, href, img_root):
+    pid, code, img, _, sizes, names = prod
+    t = T[lang]
+    name, colour = names[lang]
+    return (f'<article class="product" id="p-{pid}"><a class="product-img" href="{href}" tabindex="-1" aria-hidden="true"><img src="{img_root}{img}" alt="" loading="lazy" width="380" height="418"></a>'
+            f'<div class="product-body"><span class="product-code">{code}</span><h3><a href="{href}">{e(name)}</a></h3><span class="product-colour">{e(colour)}</span>'
+            f'<span class="product-sizes">{e(t["sizesLabel"])}: <bdi dir="ltr">{" · ".join(sizes)} cm</bdi></span>'
+            f'<a class="product-link" href="{href}">{e(t["prodLink"])} <span class="arrow" aria-hidden="true">→</span></a></div></article>')
+
+
+def product_page(lang, prod):
+    pid, code, img, density, sizes, names = prod
+    t, pt, x = T[lang], PAGE[lang], PRODUCT_TEXT[pid]
+    name, colour = names[lang]
+    root, home = '../../../', '../../'
+    url = f'{BASE}{lang}/{FOLDER[lang]}/{pid}/'
+    alt = {l: f'{BASE}{l}/{FOLDER[l]}/{pid}/' for l in LANGS}
+    rel = {l: f'{root}{l}/{FOLDER[l]}/{pid}/' for l in LANGS}
+    desc = x[lang]
+    title = pt['seoTitle'].format(name=name, colour=colour)
+    img_url = f'{BASE}img/{img}'
+    ld_product = {
+        '@context': 'https://schema.org', '@type': 'Product', 'name': name, 'sku': code, 'image': img_url,
+        'description': desc, 'category': 'Natural decorative pebbles', 'url': url,
+        'brand': {'@type': 'Brand', 'name': 'Time Global Stone'},
+        'manufacturer': {'@type': 'Organization', 'name': 'Time Global Stone', 'url': f'{BASE}{lang}/'},
+    }
+    ld_crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': pt['crumbs'][0], 'item': f'{BASE}{lang}/'},
+        {'@type': 'ListItem', 'position': 2, 'name': pt['crumbs'][1], 'item': f'{BASE}{lang}/#products'},
+        {'@type': 'ListItem', 'position': 3, 'name': name, 'item': url}]}
+    shape = x.get('shape', {}).get(lang, pt['shape'])
+    surface = x.get('surface', {}).get(lang, pt['surface'])
+    props = ''.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in [
+        (pt['pColour'], colour), (pt['pShape'], shape), (pt['pSurface'], surface), (pt['pOrigin'], pt['origin']), (pt['pMade'], pt['made'])])
+    size_chips = ''.join(f'<li dir="ltr">{s_} cm</li>' for s_ in sizes)
+    pack_chips = ''.join(f'<li>{e(o)}</li>' for o in t['packOptions'])
+    uses = ''.join(f'<div class="app"><span>{n + 1:02d}</span>{e(t["apps"][u])}</div>' for n, u in enumerate(x['uses']))
+    examples = ''.join(f'<div class="example"><span class="ph">{CAMERA}{e(pt["examplePh"])}</span></div>' for _ in range(3))
+    by_id = {q[0]: q for q in PRODUCTS}
+    similar = ''.join(card(by_id[sid], lang, f'../{sid}/', f'{root}img/') for sid in x['similar'])
+    wa = f'https://wa.me/{WHATSAPP}?text=' + quote(pt['waText'].format(name=name, code=code))
+    data = {'lang': lang, 'locale': LANGS[lang][2], 'whatsapp': WHATSAPP}
+    return f"""{head(lang, title, desc, url, alt, root, [ld_product, ld_crumbs], f'{root}img/{img}', img_url)}
+{header(lang, root, home, rel)}
+
+  <main id="main">
+    <section class="pd">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="{home}">{e(pt["crumbs"][0])}</a><span aria-hidden="true">/</span><a href="{home}#products">{e(pt["crumbs"][1])}</a><span aria-hidden="true">/</span><span aria-current="page">{e(name)}</span></nav>
+        <div class="pd-grid">
+          <figure class="pd-media"><img src="{root}img/{img}" alt="{e(name)} — {e(colour)}" width="760" height="1012" fetchpriority="high"><figcaption>{e(pt["photoNote"])}</figcaption></figure>
+          <div class="pd-info">
+            <span class="product-code">{code}</span>
+            <h1>{e(name)}</h1>
+            <p class="pd-colour">{e(colour)}</p>
+            <p class="pd-desc">{e(desc)}</p>
+            <div class="pd-ctas"><a class="btn btn-navy" href="{home}?product={pid}#quote">{e(pt["quote"])}</a><a class="btn btn-line" href="{wa}" target="_blank" rel="noopener" data-track="whatsapp">{ICON("whatsapp", root)} {e(pt["whatsapp"])}</a></div>
+            <h2 class="pd-h">{e(pt["sizes"])}</h2>
+            <ul class="chips">{size_chips}</ul>
+            <p class="pd-note">{e(pt["sizesNote"])}</p>
+            <h2 class="pd-h">{e(pt["packing"])}</h2>
+            <ul class="chips">{pack_chips}</ul>
+            <h2 class="pd-h">{e(pt["props"])}</h2>
+            <dl class="props">{props}</dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="section-head"><div><p class="eyebrow">{e(name)}</p><h2>{e(pt["uses"])}</h2></div></div>
+        <div class="apps">{uses}</div>
+        <h2 class="pd-sub">{e(pt["examples"])}</h2>
+        <div class="examples">{examples}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(pt["similar"])}</h2></div><a class="btn btn-line" href="{home}#products">{e(pt["allProducts"])}</a></div>
+        <div class="products">{similar}</div>
+      </div>
+    </section>
+  </main>
+
+{footer(lang, home, root, data)}"""
+
 
 def page(lang):
     t = T[lang]
     name, direction, locale = LANGS[lang]
     url = f'{BASE}{lang}/'
-    alternates = ''.join(f'\n  <link rel="alternate" hreflang="{l}" href="{BASE}{l}/">' for l in LANGS) + f'\n  <link rel="alternate" hreflang="x-default" href="{BASE}en/">'
     ld = {
         '@context': 'https://schema.org', '@type': 'Organization', 'name': 'Time Global Stone',
         'url': url, 'logo': BASE.replace('v2/', '') + 'assets/icon-512.png', 'description': t['desc'],
@@ -291,16 +464,9 @@ def page(lang):
         'address': {'@type': 'PostalAddress', 'addressLocality': 'Bursa', 'addressCountry': 'TR'},
         'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Product', 'name': p[5]['en'][0]}} for p in PRODUCTS],
     }
-    nav = ''.join(f'<a href="#{s}">{e(n)}</a>' for s, n in zip(SECTIONS, t['nav']))
-    langs = ''.join(f'<a href="../{l}/" hreflang="{l}" lang="{l}"{" aria-current=\"true\"" if l == lang else ""}>{l.upper()}</a>' for l in LANGS)
     facts = ''.join(f'<div><strong>{e(a)}</strong><span>{e(b)}</span></div>' for a, b in t['facts'])
     about_points = ''.join(f'<li><span class="tick">✓</span>{e(p)}</li>' for p in t['aboutPoints'])
-    products = ''.join(
-        f'<article class="product" id="p-{pid}"><div class="product-img"><img src="../img/{img}" alt="{e(names[lang][0])} — {e(names[lang][1])}" loading="lazy" width="380" height="418"></div>'
-        f'<div class="product-body"><span class="product-code">{code}</span><h3>{e(names[lang][0])}</h3><span class="product-colour">{e(names[lang][1])}</span>'
-        f'<span class="product-sizes">{e(t["sizesLabel"])}: <bdi dir="ltr">{" · ".join(sizes)} cm</bdi></span>'
-        f'<a class="product-link" href="#quote" data-quote-product="{pid}">{e(t["prodLink"])} <span class="arrow" aria-hidden="true">→</span></a></div></article>'
-        for pid, code, img, _, sizes, names in PRODUCTS)
+    products = ''.join(card(prod, lang, f'{FOLDER[lang]}/{prod[0]}/', '../img/') for prod in PRODUCTS)
     tiles = (f'<div class="prod-tile prod-video"><span class="ph">{CAMERA}{e(t["videoSoon"])}</span><span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8Z"/></svg></span>'
              f'<h3>{e(t["videoTitle"])}</h3><p>{e(t["videoText"])}</p></div>')
     tiles += ''.join(
@@ -315,54 +481,13 @@ def page(lang):
     stone_opts = ''.join(f'<option value="{p[0]}">{e(p[5][lang][0])}</option>' for p in PRODUCTS)
     pack_opts = ''.join(f'<option value="{i}">{e(o)}</option>' for i, o in enumerate(t['packOptions']))
     posts = ''.join(f'<article class="post"><span class="post-tag">{e(a)}</span><h3>{e(b)}</h3><span class="soon">{e(t["blogSoon"])}</span></article>' for a, b in t['posts'])
-    pages = ''.join(f'<li><a href="#{s}">{e(n)}</a></li>' for s, n in list(zip(SECTIONS, t['nav']))[1:])
-    legal = ''.join(f'<li><a href="#kvkk">{e(x)}</a></li>' for x in t['legal'])
     data = {
         'lang': lang, 'locale': locale, 'whatsapp': WHATSAPP, 'sizes': SIZES,
         'products': [{'id': p[0], 'name': p[5][lang][0], 'sizes': p[4], 'density': p[3]} for p in PRODUCTS],
         't': {k: t[k] for k in ['calcTonnes', 'calcKg', 'needQty', 'msgHello', 'fName', 'fCompany', 'fPhone', 'fEmail', 'fCountry', 'fDelivery', 'fNotes']},
     }
-    fonts = 'family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800' + ('&family=Noto+Sans+Arabic:wght@400;500;600;700;800' if lang == 'ar' else '')
-    return f'''<!doctype html>
-<html lang="{lang}" dir="{direction}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{e(t["title"])}</title>
-  <meta name="description" content="{e(t["desc"])}">
-  <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#0d1626">
-  <link rel="canonical" href="{url}">{alternates}
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Time Global Stone">
-  <meta property="og:title" content="{e(t["title"])}">
-  <meta property="og:description" content="{e(t["desc"])}">
-  <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{BASE}img/hero.jpg">
-  <meta property="og:locale" content="{locale.replace('-', '_')}">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css?v=2">
-  <link rel="preload" as="image" href="../img/hero.jpg">
-  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-</head>
-<body>
-  <a class="skip" href="#main">{e(t["skip"])}</a>
-  <div class="preview-bar">{e(t["preview"])}</div>
-  <header class="header" id="top">
-    <div class="wrap header-row">
-      <a class="logo" href="#top" aria-label="Time Global Stone">{MARK}<span class="logo-text"><span>TIME <b>GLOBAL</b></span><small>STONE</small></span></a>
-      <nav class="nav" id="nav" aria-label="{e(t["menu"])}">{nav}</nav>
-      <div class="header-tools">
-        <div class="lang" aria-label="Language">{langs}</div>
-        <a class="btn btn-navy btn-sm" href="#quote">{e(t["navQuote"])}</a>
-        <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="{e(t["menu"])}"><span></span><span></span><span></span></button>
-      </div>
-    </div>
-  </header>
+    return f'''{head(lang, t["title"], t["desc"], url, {l: f'{BASE}{l}/' for l in LANGS}, '../', [ld], '../img/hero.jpg')}
+{header(lang, '../', '', {l: f'../{l}/' for l in LANGS})}
 
   <main id="main">
     <section class="hero" aria-labelledby="h1">
@@ -495,23 +620,7 @@ def page(lang):
     </section>
   </main>
 
-  <footer class="footer" id="kvkk">
-    <div class="wrap">
-      <div class="footer-top">
-        <div><a class="logo" href="#top" aria-label="Time Global Stone">{MARK}<span class="logo-text"><span>TIME <b>GLOBAL</b></span><small>STONE</small></span></a><p>{e(t["fAbout"])}</p></div>
-        <div><h3>{e(t["fLinks"])}</h3><ul>{pages}</ul></div>
-        <div><h3>{e(t["fLegal"])}</h3><ul>{legal}</ul></div>
-      </div>
-      <div class="footer-bottom"><span>{e(t["rights"])}</span><span>{e(t["made"])}</span></div>
-    </div>
-  </footer>
-
-  <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp")}</a>
-  <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
-  <script src="../assets/app.js?v=2" defer></script>
-</body>
-</html>
-'''
+{footer(lang, '', '../', data)}'''
 
 
 def main():
@@ -519,13 +628,20 @@ def main():
         d = OUT / lang
         d.mkdir(parents=True, exist_ok=True)
         (d / 'index.html').write_text(page(lang), encoding='utf-8', newline='\n')
+        for prod in PRODUCTS:
+            pd = d / FOLDER[lang] / prod[0]
+            pd.mkdir(parents=True, exist_ok=True)
+            (pd / 'index.html').write_text(product_page(lang, prod), encoding='utf-8', newline='\n')
+    urls = [f'{BASE}{l}/' for l in LANGS] + [f'{BASE}{l}/{FOLDER[l]}/{prod[0]}/' for l in LANGS for prod in PRODUCTS]
+    (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8', newline='\n')
     (OUT / 'index.html').write_text('''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Time Global Stone</title>
 <script>var l=(navigator.language||'en').slice(0,2);location.replace((l==='tr'||l==='ar'?l:'en')+'/');</script>
 </head><body><p><a href="tr/">Türkçe</a> · <a href="en/">English</a> · <a href="ar/">العربية</a></p></body></html>
 ''', encoding='utf-8', newline='\n')
-    print('built', ', '.join(LANGS))
+    print('built', ', '.join(LANGS), f'with {len(PRODUCTS)} product pages each')
 
 
 if __name__ == '__main__':
