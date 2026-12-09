@@ -56,8 +56,8 @@
         <p class="stone-description">${escapeHTML(product.desc[state.language])}</p>
         <div class="use-tags" aria-label="${escapeHTML(t('bestFor'))}">${product.uses[state.language].map((use) => `<span>${escapeHTML(use)}</span>`).join('')}</div>
         <div class="stone-sizes"><span><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><use href="assets/icons/social.svg#rulers"></use></svg>${escapeHTML(t('sizeLabel'))}</span><span><bdi dir="ltr">${escapeHTML(product.sizes)}</bdi> ${escapeHTML(t('cm'))}</span></div>
-        <p class="price-basis">${escapeHTML(t('priceUnit'))}</p>
-        <div class="stone-prices">${priceList(product).map((value, index) => `<div class="price-option ${index === state.packing ? 'selected' : ''} ${value === null ? 'on-request' : state.language === 'tr' ? 'converted-price' : ''}"><span class="packing-name">${escapeHTML(names[index])}</span><strong class="price-value" dir="${value === null ? 'auto' : 'ltr'}">${value === null ? escapeHTML(t('noPrice')) : price(value)}</strong><small class="price-unit">${value === null ? '—' : escapeHTML(t('perTonne'))}</small></div>`).join('')}</div>
+        <div class="packing-chips"><span class="packing-label">${escapeHTML(t('packingOptions'))}</span>${names.map((name) => `<span>${escapeHTML(name)}</span>`).join('')}</div>
+        <a href="#quote" class="price-cta"><span>${escapeHTML(t('askPrice'))}</span><span aria-hidden="true">↗</span></a>
         ${product.note[state.language] ? `<p class="stone-note">${escapeHTML(product.note[state.language])}</p>` : ''}
         <a href="#quote" class="card-enquire"><span>${escapeHTML(t('enquire'))}</span><span aria-hidden="true">↗</span></a></div>
       </article></div>`;
@@ -165,8 +165,8 @@
     renderGrid();
   }));
   $('searchInput').addEventListener('input', (event) => { state.search = event.target.value; renderGrid(); });
-  $('packingSelect').addEventListener('change', (event) => { state.packing = Number(event.target.value); renderGrid(); });
-  $('sortSelect').addEventListener('change', (event) => { state.sort = event.target.value; renderGrid(); });
+  $('packingSelect')?.addEventListener('change', (event) => { state.packing = Number(event.target.value); renderGrid(); });
+  $('sortSelect')?.addEventListener('change', (event) => { state.sort = event.target.value; renderGrid(); });
   $('resetSearch').addEventListener('click', resetCollection);
   // Anchor links land below the sticky header, including its mobile navigation row.
   const header = document.querySelector('.site-header');

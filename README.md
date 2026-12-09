@@ -1,6 +1,6 @@
 # TIME GLOBAL stone collection
 
-A responsive, static wholesale stone catalog in English, Arabic and Turkish. No build or package installation is required. Use a current Node.js release for the development helpers.
+A responsive, static stone catalog for Time Global Stone in English, Arabic and Turkish. No build or package installation is required. Use a current Node.js release for the development helpers.
 
 ## Preview and checks
 
@@ -31,3 +31,11 @@ Deploy the repository as a static site with `index.html`, `assets/` and the prod
 ## Icon attribution
 
 The social, contact, navigation and catalog control icons are from [Bootstrap Icons 1.13.2](https://github.com/twbs/icons/tree/v1.13.2), copyright The Bootstrap Authors, under the MIT license. The 13 original SVGs, a shared `social.svg` sprite and the full `LICENSE-bootstrap-icons` are bundled in `assets/icons/`; these downloaded icons are served locally and need no CDN.
+
+## Prices on request (since 9 December 2026)
+
+The site no longer shows prices. Each stone card offers an "Ask for a price" button that jumps to the contact section. The USD (`prices`) and TL (`tl`) lists remain in `assets/catalog.js` but are not displayed.
+
+## Branding
+
+Navy, red and gold from the Time Global Stone logo. The T mark is `assets/logo-mark.svg`; favicons are `assets/favicon.svg`, `favicon-32.png`, `icon-192.png`, `icon-512.png` and `apple-touch-icon.png`.
