@@ -375,3 +375,31 @@ a.product-img { display: block; }
   .opt-body .props { grid-template-columns: 1fr; }
   .page-hero .hero-ctas .btn { width: 100%; }
 }
+
+/* Export and Applications pages */
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.feature { padding: 26px; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--line); }
+.feature h3 { margin-top: 10px; font-size: 19px; font-weight: 800; }
+.feature p { margin-top: 8px; font-size: 15px; }
+.dist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; }
+.dist li { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 12px; background: #ffffff0d; border: 1px solid #ffffff1a; color: #dde3ee; }
+.dist b { color: #fff; font-family: var(--head); }
+.dist-note { margin-top: 10px; font-size: 13px; color: #93a1b8; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.steps li { position: relative; padding: 24px 20px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); }
+.step-num { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--head); font-weight: 800; }
+.steps h3 { margin-top: 14px; font-size: 18px; font-weight: 800; }
+.steps p { margin-top: 6px; font-size: 14.5px; }
+.chips-lg li { padding: 12px 20px; font-size: 16px; background: var(--bg); }
+.mini-title { margin-top: 22px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--stone); }
+html[dir='rtl'] .mini-title { letter-spacing: 0; }
+.minis { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mini { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font-size: 14px; font-weight: 600; }
+html[dir='rtl'] .mini { padding: 4px 4px 4px 12px; }
+.mini img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.mini:hover { border-color: var(--navy); color: var(--navy); }
+@media (max-width: 1100px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .features { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) {
+  .features, .steps, .dist { grid-template-columns: 1fr; }
+}

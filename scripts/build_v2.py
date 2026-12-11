@@ -10,7 +10,9 @@ from urllib.parse import quote
 from pathlib import Path
 
 from v2_products import FOLDER, PAGE, PRODUCT_TEXT
-from v2_pages import PACKAGING, PRODUCTION, SLUG
+from v2_pages import APPLICATIONS, EXPORT, PACKAGING, PRODUCTION, SLUG
+
+PAGE_TEXT = {'packaging': PACKAGING, 'production': PRODUCTION, 'export': EXPORT, 'applications': APPLICATIONS}
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'v2'
@@ -316,7 +318,7 @@ def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{root}assets/style.css?v=5">{pre}{lds}
+  <link rel="stylesheet" href="{root}assets/style.css?v=6">{pre}{lds}
 </head>
 <body>"""
 
@@ -363,7 +365,7 @@ def footer(lang, home, root, data):
 
   <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp", root)}</a>
   <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
-  <script src="{root}assets/app.js?v=5" defer></script>
+  <script src="{root}assets/app.js?v=6" defer></script>
 </body>
 </html>
 """
@@ -465,7 +467,7 @@ def ph(label):
 
 def info_page(lang, key, body, ld_extra=None):
     """Shared frame for the Packaging and Production pages at v2/<lang>/<slug>/."""
-    x = (PACKAGING if key == 'packaging' else PRODUCTION)[lang]
+    x = PAGE_TEXT[key][lang]
     root, home = '../../', '../'
     url = f'{BASE}{lang}/{SLUG[key][lang]}/'
     alt = {l: f'{BASE}{l}/{SLUG[key][l]}/' for l in LANGS}
@@ -566,6 +568,67 @@ def production_page(lang):
     return info_page(lang, 'production', body)
 
 
+def export_page(lang):
+    x, t = EXPORT[lang], T[lang]
+    offer = ''.join(f'<article class="feature"><span class="adv-num">0{i + 1}</span><h3>{e(a)}</h3><p>{e(b)}</p></article>' for i, (a, b) in enumerate(x['offer']))
+    dist = ''.join(f'<li><span>{e(a)}</span><b>{e(b)}</b></li>' for a, b in x['distances'])
+    steps = ''.join(f'<li><span class="step-num">{i + 1}</span><h3>{e(a)}</h3><p>{e(b)}</p></li>' for i, (a, b) in enumerate(x['steps']))
+    who = ''.join(f'<li>{e(w)}</li>' for w in x['who'])
+    body = f"""
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['offerTitle'])}</h2></div></div>
+        <div class="features">{offer}</div>
+      </div>
+    </section>
+
+    <section class="section export">
+      <div class="wrap export-grid">
+        <div><h2>{e(x['bursaTitle'])}</h2><p class="export-lead">{e(x['bursaText'])}</p><ul class="dist">{dist}</ul><p class="dist-note">{e(x['distNote'])}</p></div>
+        <div class="map-card">{map_svg(t["map"])}<div class="map-legend"><span>{e(t["mapLegend"][0])}</span><span>{e(t["mapLegend"][1])}</span></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['stepsTitle'])}</h2></div></div>
+        <ol class="steps">{steps}</ol>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['whoTitle'])}</h2></div></div>
+        <ul class="chips chips-lg">{who}</ul>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap"><h2>{e(x['ctaTitle'])}</h2><a class="btn btn-light" href="../#quote">{e(x['cta'])}</a></div>
+    </section>"""
+    return info_page(lang, 'export', body)
+
+
+def applications_page(lang):
+    x, t = APPLICATIONS[lang], T[lang]
+    items = ''
+    for i, (name, text) in enumerate(zip(t['apps'], x['texts'])):
+        stones = [q for q in PRODUCTS if i in PRODUCT_TEXT[q[0]]['uses']]
+        minis = ''.join(f'<a class="mini" href="../{FOLDER[lang]}/{q[0]}/"><img src="../../img/{q[2]}" alt="" loading="lazy" width="64" height="64"><span>{e(q[5][lang][0])}</span></a>' for q in stones)
+        items += (f'<article class="opt" id="app-{i + 1}"><div class="opt-media">{ph(x["photo"])}</div>'
+                  f'<div class="opt-body"><span class="adv-num">{i + 1:02d}</span><h2>{e(name)}</h2><p class="opt-text">{e(text)}</p>'
+                  f'<p class="mini-title">{e(x["suited"])}</p><div class="minis">{minis}</div></div></article>')
+    body = f"""
+    <section class="section section-white">
+      <div class="wrap opts">{items}</div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap"><h2>{e(x['ctaTitle'])}</h2><a class="btn btn-light" href="../#quote">{e(x['cta'])}</a></div>
+    </section>"""
+    return info_page(lang, 'applications', body)
+
+
 def page(lang):
     t = T[lang]
     name, direction, locale = LANGS[lang]
@@ -656,7 +719,7 @@ def page(lang):
 
     <section class="section export" id="export">
       <div class="wrap export-grid">
-        <div><p class="eyebrow">{e(t["expEyebrow"])}</p><h2>{e(t["expTitle"])}</h2><p class="export-lead">{e(t["expText"])}</p><ul class="export-list">{exp_list}</ul></div>
+        <div><p class="eyebrow">{e(t["expEyebrow"])}</p><h2>{e(t["expTitle"])}</h2><p class="export-lead">{e(t["expText"])}</p><ul class="export-list">{exp_list}</ul><a class="btn btn-light" style="margin-top:28px" href="{SLUG['export'][lang]}/">{e(t["nav"][6])} <span class="arrow" aria-hidden="true">→</span></a></div>
         <div class="map-card">{map_svg(t["map"])}<div class="map-legend"><span>{e(t["mapLegend"][0])}</span><span>{e(t["mapLegend"][1])}</span></div></div>
       </div>
     </section>
@@ -665,6 +728,7 @@ def page(lang):
       <div class="wrap">
         <div class="section-head"><div><p class="eyebrow">{e(t["appEyebrow"])}</p><h2>{e(t["appTitle"])}</h2></div></div>
         <div class="apps">{apps}</div>
+        <div class="products-cta"><a class="btn btn-line" href="{SLUG['applications'][lang]}/">{e(t["nav"][5])} <span class="arrow" aria-hidden="true">→</span></a></div>
       </div>
     </section>
 
@@ -743,7 +807,7 @@ def main():
         d = OUT / lang
         d.mkdir(parents=True, exist_ok=True)
         (d / 'index.html').write_text(page(lang), encoding='utf-8', newline='\n')
-        for key, build in (('packaging', packaging_page), ('production', production_page)):
+        for key, build in (('packaging', packaging_page), ('production', production_page), ('export', export_page), ('applications', applications_page)):
             pg = d / SLUG[key][lang]
             pg.mkdir(parents=True, exist_ok=True)
             (pg / 'index.html').write_text(build(lang), encoding='utf-8', newline='\n')
