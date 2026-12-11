@@ -419,3 +419,30 @@ html[dir='rtl'] .mini { padding: 4px 4px 4px 12px; }
 .legal-todo { margin-top: 20px !important; padding: 14px 18px; border-radius: 12px; background: var(--sand); color: var(--ink); font-size: 14.5px; }
 #contactForm .form-actions .btn svg { width: 18px; height: 18px; }
 @media (max-width: 900px) { .numbers { grid-template-columns: 1fr 1fr; } }
+
+/* Blog */
+.post h3 a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
+.post p { font-size: 15px; }
+.post .product-link { padding-top: 6px; }
+.article { padding-top: 32px; }
+.article-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 56px; align-items: start; }
+.prose { max-width: 740px; }
+.prose h1 { margin-top: 8px; font-size: clamp(32px, 3.6vw, 48px); font-weight: 800; }
+.prose h2 { margin-top: 40px; font-size: 24px; font-weight: 800; }
+.prose p { margin-top: 14px; font-size: 17px; color: var(--ink); line-height: 1.8; }
+.prose a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.prose .crumbs a { text-decoration: none; color: var(--stone); }
+.prose .post-tag { margin-top: 0; font-size: 12px; color: var(--stone); }
+.article-date { font-size: 14px !important; color: var(--stone) !important; }
+.article-intro { font-size: 19px !important; }
+.prose .table-wrap { margin-top: 24px; }
+.cmp-small { min-width: 0; }
+.cmp-small thead th { font-size: 14px; }
+.article-aside { position: sticky; top: 100px; }
+.article-aside .card { padding: 24px; }
+.article-aside .mini-title { margin-top: 0; }
+.article-aside .btn { width: 100%; margin-top: 20px; }
+@media (max-width: 900px) {
+  .article-grid { grid-template-columns: 1fr; gap: 32px; }
+  .article-aside { position: static; }
+}

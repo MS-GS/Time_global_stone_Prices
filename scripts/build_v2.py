@@ -5,6 +5,7 @@ Writes v2/tr/index.html, v2/en/index.html, v2/ar/index.html and v2/index.html.
 To add a language, add an entry to LANGS and a block to T with the same keys.
 """
 import json
+import re
 from html import escape
 from urllib.parse import quote
 from pathlib import Path
@@ -12,7 +13,10 @@ from pathlib import Path
 from v2_products import FOLDER, PAGE, PRODUCT_TEXT
 from v2_pages import ABOUT, APPLICATIONS, CONTACT, EXPORT, PACKAGING, PRODUCTION, SLUG
 
-PAGE_TEXT = {'packaging': PACKAGING, 'production': PRODUCTION, 'export': EXPORT, 'applications': APPLICATIONS, 'about': ABOUT, 'contact': CONTACT}
+from v2_blog import ARTICLES, BLOG_PAGE, BLOG_SLUG
+
+SLUG['blog'] = BLOG_SLUG
+PAGE_TEXT = {'blog': BLOG_PAGE, 'packaging': PACKAGING, 'production': PRODUCTION, 'export': EXPORT, 'applications': APPLICATIONS, 'about': ABOUT, 'contact': CONTACT}
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'v2'
@@ -318,7 +322,7 @@ def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{root}assets/style.css?v=7">{pre}{lds}
+  <link rel="stylesheet" href="{root}assets/style.css?v=8">{pre}{lds}
 </head>
 <body>"""
 
@@ -365,7 +369,7 @@ def footer(lang, home, root, data):
 
   <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp", root)}</a>
   <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
-  <script src="{root}assets/app.js?v=7" defer></script>
+  <script src="{root}assets/app.js?v=8" defer></script>
 </body>
 </html>
 """
@@ -477,7 +481,7 @@ def info_page(lang, key, body, ld_extra=None, extra_data=None):
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': crumbs, 'item': f'{BASE}{lang}/'},
         {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]}
-    wa = f'https://wa.me/{WHATSAPP}?text=' + quote(x['waText'])
+    wa = f'https://wa.me/{WHATSAPP}?text=' + quote(x.get('waText', CONTACT[lang]['waText']))
     data = {'lang': lang, 'locale': LANGS[lang][2], 'whatsapp': WHATSAPP, **(extra_data or {})}
     return f"""{head(lang, x['title'], x['desc'], url, alt, root, [ld] + (ld_extra or []))}
 {header(lang, root, home, rel, key)}
@@ -489,7 +493,7 @@ def info_page(lang, key, body, ld_extra=None, extra_data=None):
         <p class="kicker">{e(x['kicker'])}</p>
         <h1>{e(x['h1'])}</h1>
         <p class="hero-lead">{e(x['lead'])}</p>
-        <div class="hero-ctas"><a class="btn btn-navy" href="{home}#quote">{e(x['cta'])}</a><a class="btn btn-line" href="{wa}" target="_blank" rel="noopener" data-track="whatsapp">{ICON("whatsapp", root)} {e(x['ctaWa'])}</a></div>
+        <div class="hero-ctas"><a class="btn btn-navy" href="{home}#quote">{e(x['cta'])}</a><a class="btn btn-line" href="{wa}" target="_blank" rel="noopener" data-track="whatsapp">{ICON("whatsapp", root)} {e(x.get('ctaWa', CONTACT[lang]['ctaWa']))}</a></div>
       </div>
     </section>
 {body}
@@ -718,6 +722,115 @@ def contact_page(lang):
     return info_page(lang, 'contact', body, extra_data=extra)
 
 
+def fmt_date(d, lang):
+    y, m, day = d.split('-')
+    months = {'tr': ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+              'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+              'ar': ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']}
+    return f'{int(day)} {months[lang][int(m) - 1]} {y}'
+
+
+def post_card(a, lang, base):
+    """Article card; base is the relative path to the blog folder."""
+    x = a[lang]
+    href = f'{base}{a["slug"][lang]}/'
+    return (f'<article class="post"><span class="post-tag">{e(x["tag"])}</span><h3><a href="{href}">{e(x["title"])}</a></h3><p>{e(x["desc"])}</p>'
+            f'<a class="product-link" href="{href}">{e(BLOG_PAGE[lang]["read"])} <span class="arrow" aria-hidden="true">→</span></a></article>')
+
+
+def rich(text, lang, home):
+    """Escape text and turn [label](target) into links (see v2_blog.py)."""
+    by_id = {a['id']: a for a in ARTICLES}
+    def href(target):
+        kind, _, val = target.partition(':')
+        if target == 'quote':
+            return f'{home}#quote'
+        if kind == 'p':
+            return f'{home}{FOLDER[lang]}/{val}/'
+        if kind == 'page':
+            return f'{home}{SLUG[val][lang]}/'
+        if kind == 'a':
+            return f'{home}{BLOG_SLUG[lang]}/{by_id[val]["slug"][lang]}/'
+        raise ValueError(target)
+    return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', lambda m: f'<a href="{href(m.group(2))}">{m.group(1)}</a>', e(text))
+
+
+def blog_page(lang):
+    cards = ''.join(post_card(a, lang, '') for a in ARTICLES)
+    body = f"""
+    <section class="section section-white">
+      <div class="wrap"><div class="posts">{cards}</div></div>
+    </section>"""
+    return info_page(lang, 'blog', body)
+
+
+def article_page(lang, a):
+    x, bp = a[lang], BLOG_PAGE[lang]
+    root, home = '../../../', '../../'
+    url = f'{BASE}{lang}/{BLOG_SLUG[lang]}/{a["slug"][lang]}/'
+    alt = {l: f'{BASE}{l}/{BLOG_SLUG[l]}/{a["slug"][l]}/' for l in LANGS}
+    rel = {l: f'{root}{l}/{BLOG_SLUG[l]}/{a["slug"][l]}/' for l in LANGS}
+    blog_name = T[lang]['nav'][SECTIONS.index('blog')]
+    ld = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': x['title'], 'description': x['desc'],
+          'datePublished': a['date'], 'inLanguage': lang, 'mainEntityOfPage': url,
+          'author': {'@type': 'Organization', 'name': 'Time Global Stone'},
+          'publisher': {'@type': 'Organization', 'name': 'Time Global Stone', 'logo': {'@type': 'ImageObject', 'url': BASE.replace('v2/', '') + 'assets/icon-512.png'}}}
+    crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': PAGE[lang]['crumbs'][0], 'item': f'{BASE}{lang}/'},
+        {'@type': 'ListItem', 'position': 2, 'name': blog_name, 'item': f'{BASE}{lang}/{BLOG_SLUG[lang]}/'},
+        {'@type': 'ListItem', 'position': 3, 'name': x['title'], 'item': url}]}
+    sections = ''.join(f'<h2>{e(h)}</h2>' + ''.join(f'<p>{rich(para, lang, home)}</p>' for para in paras) for h, paras in x['sections'])
+    table = ''
+    if x.get('table'):
+        head_row, rows = x['table']
+        table = ('<div class="table-wrap"><table class="cmp cmp-small"><thead><tr>' + ''.join(f'<th scope="col">{e(c)}</th>' for c in head_row) + '</tr></thead><tbody>'
+                 + ''.join('<tr>' + ''.join(f'<td>{e(c)}</td>' for c in r) + '</tr>' for r in rows) + '</tbody></table></div>')
+        # place the table after the second section (the worked example)
+        cut = sections.find('<h2>', sections.find('<h2>', sections.find('<h2>') + 1) + 1)
+        sections = sections[:cut] + table + sections[cut:] if cut > 0 else sections + table
+    by_id = {q[0]: q for q in PRODUCTS}
+    related = ''.join(f'<a class="mini" href="{home}{FOLDER[lang]}/{pid}/"><img src="{root}img/{by_id[pid][2]}" alt="" loading="lazy" width="64" height="64"><span>{e(by_id[pid][5][lang][0])}</span></a>' for pid in a['products'])
+    others = ''.join(post_card(o, lang, '../') for o in [o for o in ARTICLES if o['id'] != a['id']][:3])
+    data = {'lang': lang, 'locale': LANGS[lang][2], 'whatsapp': WHATSAPP}
+    return f"""{head(lang, x['title'] + ' | Time Global Stone', x['desc'], url, alt, root, [ld, crumbs])}
+{header(lang, root, home, rel, 'blog')}
+
+  <main id="main">
+    <article class="section section-white article">
+      <div class="wrap article-grid">
+        <div class="prose">
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="{home}">{e(PAGE[lang]['crumbs'][0])}</a><span aria-hidden="true">/</span><a href="../">{e(blog_name)}</a></nav>
+          <p class="post-tag">{e(x['tag'])}</p>
+          <h1>{e(x['title'])}</h1>
+          <p class="article-date">{e(bp['updated'])}: <time datetime="{a['date']}">{fmt_date(a['date'], lang)}</time></p>
+          <p class="article-intro">{e(x['intro'])}</p>
+          {sections}
+        </div>
+        <aside class="article-aside">
+          <div class="card">
+            <p class="mini-title">{e(bp['related'])}</p>
+            <div class="minis">{related}</div>
+            <a class="btn btn-navy" href="{home}#quote">{e(bp['cta'])}</a>
+          </div>
+        </aside>
+      </div>
+    </article>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(bp['more'])}</h2></div><a class="btn btn-line" href="../">{e(bp['back'])}</a></div>
+        <div class="posts">{others}</div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap"><h2>{e(bp['ctaTitle'])}</h2><a class="btn btn-light" href="{home}#quote">{e(bp['cta'])}</a></div>
+    </section>
+  </main>
+
+{footer(lang, home, root, data)}"""
+
+
 def page(lang):
     t = T[lang]
     name, direction, locale = LANGS[lang]
@@ -745,7 +858,7 @@ def page(lang):
     apps = ''.join(f'<div class="app"><span>{i + 1:02d}</span>{e(a)}</div>' for i, a in enumerate(t['apps']))
     stone_opts = ''.join(f'<option value="{p[0]}">{e(p[5][lang][0])}</option>' for p in PRODUCTS)
     pack_opts = ''.join(f'<option value="{i}">{e(o)}</option>' for i, o in enumerate(t['packOptions']))
-    posts = ''.join(f'<article class="post"><span class="post-tag">{e(a)}</span><h3>{e(b)}</h3><span class="soon">{e(t["blogSoon"])}</span></article>' for a, b in t['posts'])
+    posts = ''.join(post_card(a, lang, f'{BLOG_SLUG[lang]}/') for a in ARTICLES[:3])
     data = {
         'lang': lang, 'locale': locale, 'whatsapp': WHATSAPP, 'sizes': SIZES,
         'products': [{'id': p[0], 'name': p[5][lang][0], 'sizes': p[4], 'density': p[3]} for p in PRODUCTS],
@@ -868,6 +981,7 @@ def page(lang):
       <div class="wrap">
         <div class="section-head"><div><p class="eyebrow">{e(t["blogEyebrow"])}</p><h2>{e(t["blogTitle"])}</h2></div></div>
         <div class="posts">{posts}</div>
+        <div class="products-cta"><a class="btn btn-line" href="{BLOG_SLUG[lang]}/">{e(BLOG_PAGE[lang]["back"])} <span class="arrow" aria-hidden="true">→</span></a></div>
       </div>
     </section>
 
@@ -896,15 +1010,19 @@ def main():
         d = OUT / lang
         d.mkdir(parents=True, exist_ok=True)
         (d / 'index.html').write_text(page(lang), encoding='utf-8', newline='\n')
-        for key, build in (('packaging', packaging_page), ('production', production_page), ('export', export_page), ('applications', applications_page), ('about', about_page), ('contact', contact_page)):
+        for key, build in (('packaging', packaging_page), ('production', production_page), ('export', export_page), ('applications', applications_page), ('about', about_page), ('contact', contact_page), ('blog', blog_page)):
             pg = d / SLUG[key][lang]
             pg.mkdir(parents=True, exist_ok=True)
             (pg / 'index.html').write_text(build(lang), encoding='utf-8', newline='\n')
+        for art in ARTICLES:
+            ad = d / BLOG_SLUG[lang] / art['slug'][lang]
+            ad.mkdir(parents=True, exist_ok=True)
+            (ad / 'index.html').write_text(article_page(lang, art), encoding='utf-8', newline='\n')
         for prod in PRODUCTS:
             pd = d / FOLDER[lang] / prod[0]
             pd.mkdir(parents=True, exist_ok=True)
             (pd / 'index.html').write_text(product_page(lang, prod), encoding='utf-8', newline='\n')
-    urls = [f'{BASE}{l}/' for l in LANGS] + [f'{BASE}{l}/{SLUG[k][l]}/' for k in SLUG for l in LANGS] + [f'{BASE}{l}/{FOLDER[l]}/{prod[0]}/' for l in LANGS for prod in PRODUCTS]
+    urls = [f'{BASE}{l}/' for l in LANGS] + [f'{BASE}{l}/{SLUG[k][l]}/' for k in SLUG for l in LANGS] + [f'{BASE}{l}/{BLOG_SLUG[l]}/{art["slug"][l]}/' for art in ARTICLES for l in LANGS] + [f'{BASE}{l}/{FOLDER[l]}/{prod[0]}/' for l in LANGS for prod in PRODUCTS]
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8', newline='\n')
     (OUT / 'index.html').write_text('''<!doctype html>
