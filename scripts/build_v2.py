@@ -1,7 +1,8 @@
 """Build the Time Global Stone homepage design (v2) in Turkish, English and Arabic.
 
 Run:  python scripts/build_v2.py
-Writes v2/tr/index.html, v2/en/index.html, v2/ar/index.html and v2/index.html.
+Writes the whole site into the repository root: /tr/, /en/, /ar/ (every page), index.html (language
+chooser), sitemap.xml, robots.txt and 404.html. Shared files: assets/site.css, assets/site.js, img/.
 To add a language, add an entry to LANGS and a block to T with the same keys.
 """
 import json
@@ -19,8 +20,8 @@ SLUG['blog'] = BLOG_SLUG
 PAGE_TEXT = {'blog': BLOG_PAGE, 'packaging': PACKAGING, 'production': PRODUCTION, 'export': EXPORT, 'applications': APPLICATIONS, 'about': ABOUT, 'contact': CONTACT}
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'v2'
-BASE = 'https://ms-gs.github.io/Time_global_stone_Prices/v2/'
+OUT = ROOT
+BASE = 'https://ms-gs.github.io/Time_global_stone_Prices/'
 PHONE, PHONE_SHOW = '+905538559956', '+90 553 855 99 56'
 WHATSAPP, WHATSAPP_SHOW = '905465305791', '+90 546 530 57 91'
 INSTAGRAM = 'https://www.instagram.com/time_global_stone/'
@@ -261,7 +262,7 @@ T = {
 SECTIONS = ['top', 'about', 'products', 'production', 'packaging', 'applications', 'export', 'blog', 'contact']
 MARK = ('<svg viewBox="0 0 606 640" aria-hidden="true"><path d="M12 132H350V627H218V242H12Z" fill="currentColor"/>'
         '<rect x="366" y="10" width="228" height="112" fill="#b00604"/></svg>')
-ICON = lambda name, root='../': f'<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><use href="{root}../assets/icons/social.svg#{name}"></use></svg>'
+ICON = lambda name, root='../': f'<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><use href="{root}assets/icons/social.svg#{name}"></use></svg>'
 PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>'
 CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4Z"/><circle cx="12" cy="13" r="4"/></svg>'
 MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
@@ -292,7 +293,7 @@ LOGO = f'<span class="logo-text"><span>TIME <b>GLOBAL</b></span><small>STONE</sm
 
 
 def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image=None):
-    """<head> shared by every page. root: relative path from the page to v2/."""
+    """<head> shared by every page. root: relative path from the page to the site root."""
     t = T[lang]
     locale = LANGS[lang][2]
     alternates = ''.join(f'\n  <link rel="alternate" hreflang="{l}" href="{u}">' for l, u in alt_urls.items())
@@ -307,7 +308,7 @@ def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{e(title)}</title>
   <meta name="description" content="{e(desc)}">
-  <meta name="robots" content="noindex, follow">
+  <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#0d1626">
   <link rel="canonical" href="{url}">{alternates}
   <meta property="og:type" content="website">
@@ -317,12 +318,13 @@ def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{og_image or BASE + 'img/hero.jpg'}">
   <meta property="og:locale" content="{locale.replace('-', '_')}">
-  <link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="{root}../assets/apple-touch-icon.png">
+  <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{root}assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{root}assets/style.css?v=8">{pre}{lds}
+  <link rel="stylesheet" href="{root}assets/site.css?v=9">{pre}{lds}
 </head>
 <body>"""
 
@@ -338,7 +340,6 @@ def header(lang, root, home, lang_urls, current=None):
     nav = ''.join(f'<a href="{nav_href(lang, home, s)}"' + (' aria-current="page"' if s == current else '') + f'>{e(n)}</a>' for s, n in zip(SECTIONS, t['nav']))
     langs = ''.join(f'<a href="{u}" hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{l.upper()}</a>' for l, u in lang_urls.items())
     return f"""  <a class="skip" href="#main">{e(t["skip"])}</a>
-  <div class="preview-bar">{e(t["preview"])}</div>
   <header class="header" id="top">
     <div class="wrap header-row">
       <a class="logo" href="{home or '#top'}" aria-label="Time Global Stone">{MARK}{LOGO}</a>
@@ -369,7 +370,7 @@ def footer(lang, home, root, data):
 
   <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp", root)}</a>
   <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
-  <script src="{root}assets/app.js?v=8" defer></script>
+  <script src="{root}assets/site.js?v=9" defer></script>
 </body>
 </html>
 """
@@ -470,7 +471,7 @@ def ph(label):
 
 
 def info_page(lang, key, body, ld_extra=None, extra_data=None):
-    """Shared frame for the Packaging and Production pages at v2/<lang>/<slug>/."""
+    """Shared frame for the inner pages at /<lang>/<slug>/."""
     x = PAGE_TEXT[key][lang]
     root, home = '../../', '../'
     url = f'{BASE}{lang}/{SLUG[key][lang]}/'
@@ -774,7 +775,7 @@ def article_page(lang, a):
     ld = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': x['title'], 'description': x['desc'],
           'datePublished': a['date'], 'inLanguage': lang, 'mainEntityOfPage': url,
           'author': {'@type': 'Organization', 'name': 'Time Global Stone'},
-          'publisher': {'@type': 'Organization', 'name': 'Time Global Stone', 'logo': {'@type': 'ImageObject', 'url': BASE.replace('v2/', '') + 'assets/icon-512.png'}}}
+          'publisher': {'@type': 'Organization', 'name': 'Time Global Stone', 'logo': {'@type': 'ImageObject', 'url': BASE + 'assets/icon-512.png'}}}
     crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': PAGE[lang]['crumbs'][0], 'item': f'{BASE}{lang}/'},
         {'@type': 'ListItem', 'position': 2, 'name': blog_name, 'item': f'{BASE}{lang}/{BLOG_SLUG[lang]}/'},
@@ -837,7 +838,7 @@ def page(lang):
     url = f'{BASE}{lang}/'
     ld = {
         '@context': 'https://schema.org', '@type': 'Organization', 'name': 'Time Global Stone',
-        'url': url, 'logo': BASE.replace('v2/', '') + 'assets/icon-512.png', 'description': t['desc'],
+        'url': url, 'logo': BASE + 'assets/icon-512.png', 'description': t['desc'],
         'telephone': PHONE_SHOW, 'sameAs': [INSTAGRAM],
         'address': {'@type': 'PostalAddress', 'addressLocality': 'Bursa', 'addressCountry': 'TR'},
         'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Product', 'name': p[5]['en'][0]}} for p in PRODUCTS],
@@ -1025,12 +1026,28 @@ def main():
     urls = [f'{BASE}{l}/' for l in LANGS] + [f'{BASE}{l}/{SLUG[k][l]}/' for k in SLUG for l in LANGS] + [f'{BASE}{l}/{BLOG_SLUG[l]}/{art["slug"][l]}/' for art in ARTICLES for l in LANGS] + [f'{BASE}{l}/{FOLDER[l]}/{prod[0]}/' for l in LANGS for prod in PRODUCTS]
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8', newline='\n')
-    (OUT / 'index.html').write_text('''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<title>Time Global Stone</title>
-<script>var l=(navigator.language||'en').slice(0,2);location.replace((l==='tr'||l==='ar'?l:'en')+'/');</script>
-</head><body><p><a href="tr/">Türkçe</a> · <a href="en/">English</a> · <a href="ar/">العربية</a></p></body></html>
-''', encoding='utf-8', newline='\n')
+    alts = ''.join(f'\n<link rel="alternate" hreflang="{l}" href="{BASE}{l}/">' for l in LANGS)
+    # The main address picks a language: ?lang= from old links first, then the browser language.
+    (OUT / 'index.html').write_text(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Global Stone — Natural Pebble Manufacturer in Bursa, Turkey</title>
+<meta name="description" content="Time Global Stone produces round, polished natural pebbles at its own plant in Bursa, Turkey. Türkçe · English · العربية">
+<link rel="canonical" href="{BASE}en/">{alts}
+<link rel="alternate" hreflang="x-default" href="{BASE}en/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>(function(){{var q=new URLSearchParams(location.search).get('lang');var l=(q||navigator.language||'en').slice(0,2).toLowerCase();location.replace((l==='tr'||l==='ar'?l:'en')+'/');}})();</script>
+</head><body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px">
+<p><a href="tr/">Türkçe</a> · <a href="en/">English</a> · <a href="ar/" lang="ar">العربية</a></p></body></html>
+""", encoding='utf-8', newline='\n')
+    (OUT / '404.html').write_text("""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Page not found — Time Global Stone</title><link rel="icon" href="/Time_global_stone_Prices/assets/favicon.svg" type="image/svg+xml"></head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:80px 20px;color:#18202e;background:#f7f5f1">
+<h1 style="font-size:28px">Page not found · Sayfa bulunamadı · <span lang="ar">الصفحة غير موجودة</span></h1>
+<p><a href="/Time_global_stone_Prices/tr/">Türkçe</a> · <a href="/Time_global_stone_Prices/en/">English</a> · <a href="/Time_global_stone_Prices/ar/" lang="ar">العربية</a></p>
+</body></html>
+""", encoding='utf-8', newline='\n')
+    (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n', encoding='utf-8', newline='\n')
     print('built', ', '.join(LANGS), f'with {len(PRODUCTS)} product pages each')
 
 

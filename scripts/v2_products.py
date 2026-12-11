@@ -1,4 +1,4 @@
-"""Product page texts for the v2 site, per language. Edit here, then run python scripts/build_v2.py.
+"""Product page texts for the site, per language. Edit here, then run python scripts/build_v2.py.
 
 uses: indices into each language's `apps` list in build_v2.T
   0 garden, 1 outdoor design, 2 villas, 3 hotels, 4 walkways, 5 gabion, 6 planters, 7 pools, 8 architecture

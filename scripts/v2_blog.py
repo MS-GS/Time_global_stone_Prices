@@ -1,4 +1,4 @@
-"""Blog articles for the v2 site. Add or edit an article here, then run python scripts/build_v2.py.
+"""Blog articles for the site. Add or edit an article here, then run python scripts/build_v2.py.
 
 Each article: id, date (YYYY-MM-DD), slug per language, and per language: tag, title, desc, intro,
 sections [(heading, [paragraphs])], optional table (header row + rows).

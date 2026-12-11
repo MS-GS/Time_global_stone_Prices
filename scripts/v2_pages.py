@@ -1,4 +1,4 @@
-"""Texts for the v2 Packaging and Production pages. Edit here, then run python scripts/build_v2.py.
+"""Texts for the Packaging and Production pages. Edit here, then run python scripts/build_v2.py.
 
 SLUG: the folder each page lives in, per language (/tr/ambalaj/, /en/packaging/ ...).
 The header menu links 'packaging' and 'production' to these pages instead of homepage sections.
