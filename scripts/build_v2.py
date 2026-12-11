@@ -10,6 +10,7 @@ from urllib.parse import quote
 from pathlib import Path
 
 from v2_products import FOLDER, PAGE, PRODUCT_TEXT
+from v2_pages import PACKAGING, PRODUCTION, SLUG
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'v2'
@@ -315,15 +316,20 @@ def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{root}assets/style.css?v=4">{pre}{lds}
+  <link rel="stylesheet" href="{root}assets/style.css?v=5">{pre}{lds}
 </head>
 <body>"""
 
 
-def header(lang, root, home, lang_urls):
+def nav_href(lang, home, section):
+    """Menu target: its own page for packaging/production, otherwise a homepage section."""
+    return f'{home}{SLUG[section][lang]}/' if section in SLUG else f'{home}#{section}'
+
+
+def header(lang, root, home, lang_urls, current=None):
     """Skip link, preview bar and site header. home: '' on the homepage, else the relative path to it."""
     t = T[lang]
-    nav = ''.join(f'<a href="{home}#{s}">{e(n)}</a>' for s, n in zip(SECTIONS, t['nav']))
+    nav = ''.join(f'<a href="{nav_href(lang, home, s)}"' + (' aria-current="page"' if s == current else '') + f'>{e(n)}</a>' for s, n in zip(SECTIONS, t['nav']))
     langs = ''.join(f'<a href="{u}" hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{l.upper()}</a>' for l, u in lang_urls.items())
     return f"""  <a class="skip" href="#main">{e(t["skip"])}</a>
   <div class="preview-bar">{e(t["preview"])}</div>
@@ -342,7 +348,7 @@ def header(lang, root, home, lang_urls):
 
 def footer(lang, home, root, data):
     t = T[lang]
-    pages = ''.join(f'<li><a href="{home}#{s}">{e(n)}</a></li>' for s, n in list(zip(SECTIONS, t['nav']))[1:])
+    pages = ''.join(f'<li><a href="{nav_href(lang, home, s)}">{e(n)}</a></li>' for s, n in list(zip(SECTIONS, t['nav']))[1:])
     legal = ''.join(f'<li><a href="{home}#kvkk">{e(x)}</a></li>' for x in t['legal'])
     return f"""  <footer class="footer" id="kvkk">
     <div class="wrap">
@@ -357,7 +363,7 @@ def footer(lang, home, root, data):
 
   <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp", root)}</a>
   <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
-  <script src="{root}assets/app.js?v=4" defer></script>
+  <script src="{root}assets/app.js?v=5" defer></script>
 </body>
 </html>
 """
@@ -453,6 +459,113 @@ def product_page(lang, prod):
 {footer(lang, home, root, data)}"""
 
 
+def ph(label):
+    return f'<span class="ph">{CAMERA}{e(label)}</span>'
+
+
+def info_page(lang, key, body, ld_extra=None):
+    """Shared frame for the Packaging and Production pages at v2/<lang>/<slug>/."""
+    x = (PACKAGING if key == 'packaging' else PRODUCTION)[lang]
+    root, home = '../../', '../'
+    url = f'{BASE}{lang}/{SLUG[key][lang]}/'
+    alt = {l: f'{BASE}{l}/{SLUG[key][l]}/' for l in LANGS}
+    rel = {l: f'{root}{l}/{SLUG[key][l]}/' for l in LANGS}
+    crumbs = PAGE[lang]['crumbs'][0]
+    name = T[lang]['nav'][SECTIONS.index(key)]
+    ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': crumbs, 'item': f'{BASE}{lang}/'},
+        {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]}
+    wa = f'https://wa.me/{WHATSAPP}?text=' + quote(x['waText'])
+    data = {'lang': lang, 'locale': LANGS[lang][2], 'whatsapp': WHATSAPP}
+    return f"""{head(lang, x['title'], x['desc'], url, alt, root, [ld] + (ld_extra or []))}
+{header(lang, root, home, rel, key)}
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="{home}">{e(crumbs)}</a><span aria-hidden="true">/</span><span aria-current="page">{e(name)}</span></nav>
+        <p class="kicker">{e(x['kicker'])}</p>
+        <h1>{e(x['h1'])}</h1>
+        <p class="hero-lead">{e(x['lead'])}</p>
+        <div class="hero-ctas"><a class="btn btn-navy" href="{home}#quote">{e(x['cta'])}</a><a class="btn btn-line" href="{wa}" target="_blank" rel="noopener" data-track="whatsapp">{ICON("whatsapp", root)} {e(x['ctaWa'])}</a></div>
+      </div>
+    </section>
+{body}
+  </main>
+
+{footer(lang, home, root, data)}"""
+
+
+def packaging_page(lang):
+    x, t = PACKAGING[lang], T[lang]
+    lb = x['labels']
+    opts = ''
+    for i, o in enumerate(x['options']):
+        facts = ''.join(f'<div><dt>{e(lb[k])}</dt><dd>{e(o[k])}</dd></div>' for k in ['transport', 'storage', 'handling', 'best'])
+        opts += (f'<article class="opt" id="opt-{i + 1}"><div class="opt-media">{ph(x["photo"])}<div class="pack-icon">{PACK_ICONS[i]}</div></div>'
+                 f'<div class="opt-body"><div class="pack-weight">{e(o["weight"])}</div><h2>{e(o["name"])}</h2><p class="opt-text">{e(o["text"])}</p><dl class="props">{facts}</dl></div></article>')
+    head_row = ''.join(f'<th scope="col">{e(o["name"])}</th>' for o in x['options'])
+    keys = ['weight', 'transport', 'storage', 'handling', 'best']
+    rows = ''.join(f'<tr><th scope="row">{e(label)}</th>' + ''.join(f'<td>{e(o[k])}</td>' for o in x['options']) + '</tr>'
+                   for label, k in zip(x['compareRows'], keys))
+    choose = ''.join(f'<div class="adv"><span class="adv-num">0{i + 1}</span><h3>{e(a)}</h3><p>{e(b)}</p></div>' for i, (a, b) in enumerate(x['choose']))
+    body = f"""
+    <section class="section section-white">
+      <div class="wrap opts">{opts}</div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['compareTitle'])}</h2></div></div>
+        <div class="table-wrap"><table class="cmp"><thead><tr><td></td>{head_row}</tr></thead><tbody>{rows}</tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['chooseTitle'])}</h2></div><p>{e(x['chooseNote'])}</p></div>
+        <div class="advantages advantages-3">{choose}</div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap"><h2>{e(x['ctaTitle'])}</h2><a class="btn btn-light" href="../#quote">{e(x['cta'])}</a></div>
+    </section>"""
+    return info_page(lang, 'packaging', body)
+
+
+def production_page(lang):
+    x = PRODUCTION[lang]
+    stages = ''.join(f'<article class="stage"><div class="stage-media">{ph(x["photo"])}</div><div class="stage-body"><span class="prod-step">0{i + 1}</span><h3>{e(h)}</h3><p>{e(p_)}</p></div></article>'
+                     for i, (h, p_) in enumerate(x['stages']))
+    quality = ''.join(f'<div class="adv"><span class="adv-num">0{i + 1}</span><h3>{e(a)}</h3><p>{e(b)}</p></div>' for i, (a, b) in enumerate(x['quality']))
+    body = f"""
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="prod-tile prod-video video-wide"><span class="ph">{CAMERA}{e(x['video'])}</span><span class="play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8Z"/></svg></span><h3>{e(x['videoTitle'])}</h3><p>{e(x['videoText'])}</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['stagesTitle'])}</h2></div></div>
+        <div class="stages">{stages}</div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['qualityTitle'])}</h2></div></div>
+        <div class="advantages advantages-3">{quality}</div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap"><div><h2>{e(x['visitTitle'])}</h2><p>{e(x['visitText'])}</p></div><a class="btn btn-light" href="../#contact">{e(T[lang]['nav'][8])}</a></div>
+    </section>"""
+    return info_page(lang, 'production', body)
+
+
 def page(lang):
     t = T[lang]
     name, direction, locale = LANGS[lang]
@@ -522,6 +635,7 @@ def page(lang):
       <div class="wrap">
         <div class="section-head"><div><p class="eyebrow">{e(t["plantEyebrow"])}</p><h2>{e(t["plantTitle"])}</h2></div><p>{e(t["plantText"])}</p></div>
         <div class="production">{tiles}</div>
+        <div class="products-cta"><a class="btn btn-line" href="{SLUG['production'][lang]}/">{e(t["nav"][3])} <span class="arrow" aria-hidden="true">→</span></a></div>
       </div>
     </section>
 
@@ -529,6 +643,7 @@ def page(lang):
       <div class="wrap">
         <div class="section-head"><div><p class="eyebrow">{e(t["packEyebrow"])}</p><h2>{e(t["packTitle"])}</h2></div><p>{e(t["packText"])}</p></div>
         <div class="packs">{packs}</div>
+        <div class="products-cta"><a class="btn btn-line" href="{SLUG['packaging'][lang]}/">{e(t["nav"][4])} <span class="arrow" aria-hidden="true">→</span></a></div>
       </div>
     </section>
 
@@ -628,11 +743,15 @@ def main():
         d = OUT / lang
         d.mkdir(parents=True, exist_ok=True)
         (d / 'index.html').write_text(page(lang), encoding='utf-8', newline='\n')
+        for key, build in (('packaging', packaging_page), ('production', production_page)):
+            pg = d / SLUG[key][lang]
+            pg.mkdir(parents=True, exist_ok=True)
+            (pg / 'index.html').write_text(build(lang), encoding='utf-8', newline='\n')
         for prod in PRODUCTS:
             pd = d / FOLDER[lang] / prod[0]
             pd.mkdir(parents=True, exist_ok=True)
             (pd / 'index.html').write_text(product_page(lang, prod), encoding='utf-8', newline='\n')
-    urls = [f'{BASE}{l}/' for l in LANGS] + [f'{BASE}{l}/{FOLDER[l]}/{prod[0]}/' for l in LANGS for prod in PRODUCTS]
+    urls = [f'{BASE}{l}/' for l in LANGS] + [f'{BASE}{l}/{SLUG[k][l]}/' for k in SLUG for l in LANGS] + [f'{BASE}{l}/{FOLDER[l]}/{prod[0]}/' for l in LANGS for prod in PRODUCTS]
     (OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8', newline='\n')
     (OUT / 'index.html').write_text('''<!doctype html>
