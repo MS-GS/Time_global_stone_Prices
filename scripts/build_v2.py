@@ -335,7 +335,7 @@ def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{root}assets/site.css?v=9">{pre}{lds}
+  <link rel="stylesheet" href="{root}assets/site.css?v=10">{pre}{lds}
 </head>
 <body>"""
 
@@ -382,7 +382,7 @@ def footer(lang, home, root, data):
 
   <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp", root)}</a>
   <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
-  <script src="{root}assets/site.js?v=9" defer></script>
+  <script src="{root}assets/site.js?v=10" defer></script>
 </body>
 </html>
 """

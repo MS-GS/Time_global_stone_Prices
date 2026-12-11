@@ -446,3 +446,38 @@ html[dir='rtl'] .mini { padding: 4px 4px 4px 12px; }
   .article-grid { grid-template-columns: 1fr; gap: 32px; }
   .article-aside { position: static; }
 }
+
+/* Nothing may push the page wider than the screen */
+html, body { max-width: 100%; overflow-x: clip; }
+.header-row > * { min-width: 0; }
+/* Desktop menu: tighter between 1181 and 1440 px so the menu and quote button fit */
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .header-row { gap: 14px; }
+  .nav a { padding: 8px 7px; font-size: 13.5px; }
+  .header-tools { gap: 8px; }
+  .header-tools .btn { padding-inline: 16px; font-size: 14px; }
+}
+/* Small phones: logo, languages and menu button on one row */
+@media (max-width: 420px) {
+  .header-row { gap: 10px; min-height: 66px; }
+  .logo { gap: 8px; }
+  .logo svg { width: 24px; height: 26px; }
+  .logo-text { font-size: 15px; }
+  .logo-text small { font-size: 7.5px; letter-spacing: .4em; }
+  .header-tools { gap: 6px; }
+  .lang a { padding: 6px 8px; font-size: 12px; }
+  .menu-btn { width: 40px; height: 40px; }
+}
+/* Forms: long product names in a dropdown must not stretch the box past the screen */
+.quote-grid > *, .contact-grid > *, .fields > *, .line > *, .field { min-width: 0; }
+.field input, .field select, .field textarea, .line select, .line input { max-width: 100%; min-width: 0; }
+@media (max-width: 620px) {
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* Buttons never wider than their box; on phones the text may wrap */
+.btn { max-width: 100%; }
+@media (max-width: 620px) {
+  .btn { white-space: normal; text-align: center; }
+  .form-actions .btn { width: 100%; }
+}
