@@ -14,6 +14,18 @@
   });
   $$('#nav a').forEach((a) => a.addEventListener('click', () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }));
 
+  // Contact page form → ready-to-send WhatsApp message
+  const contact = $('#contactForm');
+  if (contact) contact.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (contact.website.value || !contact.reportValidity()) return;
+    const v = (n) => contact[n].value.trim();
+    const line = (label, n) => (v(n) ? `${label}: ${v(n)}` : null);
+    const text = [D.t.msgHello, '', v('message'), '', line(D.t.fName, 'name'), line(D.t.fCompany, 'company'),
+      line(D.t.fPhone, 'phone'), line(D.t.fEmail, 'email'), line(D.t.fCountry, 'country')].filter((r) => r !== null).join('\n');
+    window.open(`https://wa.me/${D.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  });
+
   // Everything below is the homepage quote area; product pages stop here.
   if (!$('#quoteForm')) return;
 

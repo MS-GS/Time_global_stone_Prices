@@ -10,9 +10,9 @@ from urllib.parse import quote
 from pathlib import Path
 
 from v2_products import FOLDER, PAGE, PRODUCT_TEXT
-from v2_pages import APPLICATIONS, EXPORT, PACKAGING, PRODUCTION, SLUG
+from v2_pages import ABOUT, APPLICATIONS, CONTACT, EXPORT, PACKAGING, PRODUCTION, SLUG
 
-PAGE_TEXT = {'packaging': PACKAGING, 'production': PRODUCTION, 'export': EXPORT, 'applications': APPLICATIONS}
+PAGE_TEXT = {'packaging': PACKAGING, 'production': PRODUCTION, 'export': EXPORT, 'applications': APPLICATIONS, 'about': ABOUT, 'contact': CONTACT}
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'v2'
@@ -318,7 +318,7 @@ def head(lang, title, desc, url, alt_urls, root, ld_list, preload=None, og_image
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?{fonts}&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{root}assets/style.css?v=6">{pre}{lds}
+  <link rel="stylesheet" href="{root}assets/style.css?v=7">{pre}{lds}
 </head>
 <body>"""
 
@@ -351,8 +351,8 @@ def header(lang, root, home, lang_urls, current=None):
 def footer(lang, home, root, data):
     t = T[lang]
     pages = ''.join(f'<li><a href="{nav_href(lang, home, s)}">{e(n)}</a></li>' for s, n in list(zip(SECTIONS, t['nav']))[1:])
-    legal = ''.join(f'<li><a href="{home}#kvkk">{e(x)}</a></li>' for x in t['legal'])
-    return f"""  <footer class="footer" id="kvkk">
+    legal = ''.join(f'<li><a href="{home}{SLUG["contact"][lang]}/#kvkk">{e(x)}</a></li>' for x in t['legal'])
+    return f"""  <footer class="footer">
     <div class="wrap">
       <div class="footer-top">
         <div><a class="logo" href="{home or '#top'}" aria-label="Time Global Stone">{MARK}{LOGO}</a><p>{e(t["fAbout"])}</p></div>
@@ -365,7 +365,7 @@ def footer(lang, home, root, data):
 
   <a class="wa" href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" aria-label="{e(t["waLabel"])}" data-track="whatsapp">{ICON("whatsapp", root)}</a>
   <script>window.TGS = {json.dumps(data, ensure_ascii=False)};</script>
-  <script src="{root}assets/app.js?v=6" defer></script>
+  <script src="{root}assets/app.js?v=7" defer></script>
 </body>
 </html>
 """
@@ -465,7 +465,7 @@ def ph(label):
     return f'<span class="ph">{CAMERA}{e(label)}</span>'
 
 
-def info_page(lang, key, body, ld_extra=None):
+def info_page(lang, key, body, ld_extra=None, extra_data=None):
     """Shared frame for the Packaging and Production pages at v2/<lang>/<slug>/."""
     x = PAGE_TEXT[key][lang]
     root, home = '../../', '../'
@@ -478,7 +478,7 @@ def info_page(lang, key, body, ld_extra=None):
         {'@type': 'ListItem', 'position': 1, 'name': crumbs, 'item': f'{BASE}{lang}/'},
         {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]}
     wa = f'https://wa.me/{WHATSAPP}?text=' + quote(x['waText'])
-    data = {'lang': lang, 'locale': LANGS[lang][2], 'whatsapp': WHATSAPP}
+    data = {'lang': lang, 'locale': LANGS[lang][2], 'whatsapp': WHATSAPP, **(extra_data or {})}
     return f"""{head(lang, x['title'], x['desc'], url, alt, root, [ld] + (ld_extra or []))}
 {header(lang, root, home, rel, key)}
 
@@ -563,7 +563,7 @@ def production_page(lang):
     </section>
 
     <section class="cta-band">
-      <div class="wrap"><div><h2>{e(x['visitTitle'])}</h2><p>{e(x['visitText'])}</p></div><a class="btn btn-light" href="../#contact">{e(T[lang]['nav'][8])}</a></div>
+      <div class="wrap"><div><h2>{e(x['visitTitle'])}</h2><p>{e(x['visitText'])}</p></div><a class="btn btn-light" href="../{SLUG['contact'][lang]}/">{e(T[lang]['nav'][8])}</a></div>
     </section>"""
     return info_page(lang, 'production', body)
 
@@ -627,6 +627,95 @@ def applications_page(lang):
       <div class="wrap"><h2>{e(x['ctaTitle'])}</h2><a class="btn btn-light" href="../#quote">{e(x['cta'])}</a></div>
     </section>"""
     return info_page(lang, 'applications', body)
+
+
+def contact_list(lang, root):
+    t = T[lang]
+    return f"""<ul class="contact-list">
+            <li><span class="ic">{ICON("telephone-fill", root)}</span><span><small>{e(t["cPhone"])}</small><a href="tel:{PHONE}" dir="ltr">{PHONE_SHOW}</a></span></li>
+            <li><span class="ic">{ICON("whatsapp", root)}</span><span><small>{e(t["cWhatsApp"])}</small><a href="https://wa.me/{WHATSAPP}" target="_blank" rel="noopener" dir="ltr" data-track="whatsapp">{WHATSAPP_SHOW}</a></span></li>
+            <li><span class="ic">{MAIL}</span><span><small>{e(t["cEmail"])}</small><b>{e(t["cEmailVal"])}</b></span></li>
+            <li><span class="ic">{PIN}</span><span><small>{e(t["cAddress"])}</small><b>{e(t["cAddressVal"])}</b></span></li>
+            <li><span class="ic">{ICON("instagram", root)}</span><span><small>{e(t["cInstagram"])}</small><a href="{INSTAGRAM}" target="_blank" rel="noopener" dir="ltr">@time_global_stone</a></span></li>
+          </ul>"""
+
+
+def about_page(lang):
+    x = ABOUT[lang]
+    story = ''.join(f'<p>{e(para)}</p>' for para in x['story'])
+    numbers = ''.join(f'<div><strong>{e(a)}</strong><span>{e(b)}</span></div>' for a, b in x['numbers'])
+    values = ''.join(f'<div class="adv"><span class="adv-num">0{i + 1}</span><h3>{e(a)}</h3><p>{e(b)}</p></div>' for i, (a, b) in enumerate(x['values']))
+    more = ''.join(f'<a class="feature feature-link" href="{"../#products" if k == "products" else f"../{SLUG[k][lang]}/"}"><h3>{e(a)} <span class="arrow" aria-hidden="true">→</span></h3><p>{e(b)}</p></a>' for k, a, b in x['more'])
+    body = f"""
+    <section class="section section-white">
+      <div class="wrap about">
+        <div><h2>{e(x['storyTitle'])}</h2></div>
+        <div class="about-text">{story}</div>
+      </div>
+    </section>
+
+    <section class="numbers-band">
+      <div class="wrap numbers">{numbers}</div>
+    </section>
+
+    <section class="section section-white">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['valuesTitle'])}</h2></div></div>
+        <div class="advantages">{values}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['moreTitle'])}</h2></div></div>
+        <div class="features">{more}</div>
+      </div>
+    </section>"""
+    return info_page(lang, 'about', body)
+
+
+def contact_page(lang):
+    x, t = CONTACT[lang], T[lang]
+    root = '../../'
+    kvkk = ''.join(f'<p>{e(para)}</p>' for para in x['kvkk'])
+    body = f"""
+    <section class="section section-white">
+      <div class="wrap contact-grid">
+        <div>{contact_list(lang, root)}</div>
+        <form class="card" id="contactForm">
+          <h2>{e(x['formTitle'])}</h2><p>{e(x['formText'])}</p>
+          <div class="fields">
+            <div class="field"><label for="c-name">{e(t["fName"])} *</label><input id="c-name" name="name" required autocomplete="name"></div>
+            <div class="field"><label for="c-company">{e(t["fCompany"])}</label><input id="c-company" name="company" autocomplete="organization"></div>
+            <div class="field"><label for="c-phone">{e(t["fPhone"])} *</label><input id="c-phone" name="phone" type="tel" required autocomplete="tel" dir="ltr"></div>
+            <div class="field"><label for="c-email">{e(t["fEmail"])}</label><input id="c-email" name="email" type="email" autocomplete="email" dir="ltr"></div>
+            <div class="field full"><label for="c-country">{e(t["fCountry"])}</label><input id="c-country" name="country" autocomplete="country-name"></div>
+            <div class="field full"><label for="c-message">{e(x["fMessage"])} *</label><textarea id="c-message" name="message" required></textarea></div>
+            <input class="visually-hidden" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+          <label class="consent"><input type="checkbox" required><span>{x["consent"]}</span></label>
+          <div class="form-actions"><button class="btn btn-navy" type="submit">{ICON("whatsapp", root)} {e(x["send"])}</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><div><h2>{e(x['mapTitle'])}</h2></div><p>{e(x['mapNote'])}</p></div>
+        <iframe class="map-frame map-wide" title="{e(x['mapTitle'])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Bursa%2C%20T%C3%BCrkiye&z=10&output=embed"></iframe>
+      </div>
+    </section>
+
+    <section class="section section-white" id="kvkk">
+      <div class="wrap legal">
+        <h2>{e(x['kvkkTitle'])}</h2>
+        {kvkk}
+        <p class="legal-todo">{e(x['legalTodo'])}</p>
+      </div>
+    </section>"""
+    extra = {'t': {'msgHello': x['msgHello'], 'fName': t['fName'], 'fCompany': t['fCompany'], 'fPhone': t['fPhone'],
+                   'fEmail': t['fEmail'], 'fCountry': t['fCountry'], 'fMessage': x['fMessage']}}
+    return info_page(lang, 'contact', body, extra_data=extra)
 
 
 def page(lang):
@@ -761,7 +850,7 @@ def page(lang):
             <div class="field full"><label for="f-notes">{e(t["fNotes"])}</label><textarea id="f-notes" name="notes"></textarea></div>
             <input class="visually-hidden" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           </div>
-          <label class="consent"><input type="checkbox" required><span>{t["consent"]}</span></label>
+          <label class="consent"><input type="checkbox" required><span>{t["consent"].replace('href="#kvkk"', f'href="{SLUG["contact"][lang]}/#kvkk"')}</span></label>
           <p class="form-error" id="formError" hidden role="alert"></p>
           <div class="form-actions"><button class="btn btn-navy" type="submit">{ICON("whatsapp")} {e(t["send"])}</button><span class="form-note">{e(t["formNote"])}</span></div>
         </form>
@@ -807,7 +896,7 @@ def main():
         d = OUT / lang
         d.mkdir(parents=True, exist_ok=True)
         (d / 'index.html').write_text(page(lang), encoding='utf-8', newline='\n')
-        for key, build in (('packaging', packaging_page), ('production', production_page), ('export', export_page), ('applications', applications_page)):
+        for key, build in (('packaging', packaging_page), ('production', production_page), ('export', export_page), ('applications', applications_page), ('about', about_page), ('contact', contact_page)):
             pg = d / SLUG[key][lang]
             pg.mkdir(parents=True, exist_ok=True)
             (pg / 'index.html').write_text(build(lang), encoding='utf-8', newline='\n')
