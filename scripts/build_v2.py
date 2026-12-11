@@ -262,7 +262,12 @@ T = {
 SECTIONS = ['top', 'about', 'products', 'production', 'packaging', 'applications', 'export', 'blog', 'contact']
 MARK = ('<svg viewBox="0 0 606 640" aria-hidden="true"><path d="M12 132H350V627H218V242H12Z" fill="currentColor"/>'
         '<rect x="366" y="10" width="228" height="112" fill="#b00604"/></svg>')
-ICON = lambda name, root='../': f'<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><use href="{root}assets/icons/social.svg#{name}"></use></svg>'
+ICON = lambda name, root='../': f'<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><use href="#{name}"></use></svg>'
+# The three icons the pages use, copied into every page so they also show when the site is opened from disk.
+_SPRITE_SRC = (Path(__file__).resolve().parent.parent / 'assets' / 'icons' / 'social.svg').read_text(encoding='utf-8')
+SPRITE = ('<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">'
+          + ''.join(re.search(r'<symbol[^>]*id="%s".*?</symbol>' % n, _SPRITE_SRC, re.S).group(0) for n in ('whatsapp', 'instagram', 'telephone-fill'))
+          + '</svg>')
 PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>'
 CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4Z"/><circle cx="12" cy="13" r="4"/></svg>'
 MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
@@ -339,7 +344,8 @@ def header(lang, root, home, lang_urls, current=None):
     t = T[lang]
     nav = ''.join(f'<a href="{nav_href(lang, home, s)}"' + (' aria-current="page"' if s == current else '') + f'>{e(n)}</a>' for s, n in zip(SECTIONS, t['nav']))
     langs = ''.join(f'<a href="{u}" hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{l.upper()}</a>' for l, u in lang_urls.items())
-    return f"""  <a class="skip" href="#main">{e(t["skip"])}</a>
+    return f"""  {SPRITE}
+  <a class="skip" href="#main">{e(t["skip"])}</a>
   <header class="header" id="top">
     <div class="wrap header-row">
       <a class="logo" href="{home or '#top'}" aria-label="Time Global Stone">{MARK}{LOGO}</a>
@@ -1006,6 +1012,28 @@ def page(lang):
 {footer(lang, '', '../', data)}'''
 
 
+LOCAL_LINK = re.compile(r'(href|src)="([^"]*)"')
+
+
+def file_friendly(html):
+    """Point relative folder links at their index.html, so the site also works opened from disk (file://).
+    Web addresses (canonical, hreflang, sitemap) stay clean; only relative links change."""
+    def fix(m):
+        attr, url = m.groups()
+        if not url or url.startswith(('http:', 'https:', 'mailto:', 'tel:', '#', 'data:', '/')):
+            return m.group(0)
+        cut = min([i for i in (url.find('?'), url.find('#')) if i >= 0], default=len(url))
+        path, rest = url[:cut], url[cut:]
+        if path.endswith('/') or path in ('', '.', '..'):
+            if path in ('.', '..'):
+                path += '/'
+            if path == '' and not rest.startswith('?'):
+                return m.group(0)
+            path += 'index.html'
+        return f'{attr}="{path}{rest}"'
+    return LOCAL_LINK.sub(fix, html)
+
+
 def main():
     for lang in LANGS:
         d = OUT / lang
@@ -1035,7 +1063,7 @@ def main():
 <link rel="canonical" href="{BASE}en/">{alts}
 <link rel="alternate" hreflang="x-default" href="{BASE}en/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<script>(function(){{var q=new URLSearchParams(location.search).get('lang');var l=(q||navigator.language||'en').slice(0,2).toLowerCase();location.replace((l==='tr'||l==='ar'?l:'en')+'/');}})();</script>
+<script>(function(){{var q=new URLSearchParams(location.search).get('lang');var l=(q||navigator.language||'en').slice(0,2).toLowerCase();location.replace((l==='tr'||l==='ar'?l:'en')+'/index.html');}})();</script>
 </head><body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px">
 <p><a href="tr/">Türkçe</a> · <a href="en/">English</a> · <a href="ar/" lang="ar">العربية</a></p></body></html>
 """, encoding='utf-8', newline='\n')
@@ -1048,6 +1076,8 @@ def main():
 </body></html>
 """, encoding='utf-8', newline='\n')
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n', encoding='utf-8', newline='\n')
+    for f in [OUT / 'index.html'] + [q for lang in LANGS for q in (OUT / lang).rglob('index.html')]:
+        f.write_text(file_friendly(f.read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
     print('built', ', '.join(LANGS), f'with {len(PRODUCTS)} product pages each')
 
 
