@@ -3,10 +3,14 @@
 Run:  python scripts/build_v2.py
 Writes the whole site into the repository root: /tr/, /en/, /ar/ (every page), index.html (language
 chooser), sitemap.xml, robots.txt and 404.html. Shared files: assets/site.css, assets/site.js, img/.
+Then copies only the files the website needs into deploy/ (and deploy.zip) for upload to Hostinger:
+upload the CONTENTS of deploy/ into public_html.
 To add a language, add an entry to LANGS and a block to T with the same keys.
 """
 import json
 import re
+import shutil
+import zipfile
 from html import escape
 from urllib.parse import quote
 from pathlib import Path
@@ -21,7 +25,9 @@ PAGE_TEXT = {'blog': BLOG_PAGE, 'packaging': PACKAGING, 'production': PRODUCTION
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT
-BASE = 'https://ms-gs.github.io/Time_global_stone_Prices/'
+# The site's real address. Canonical links, hreflang, sitemap, robots.txt and structured data use it.
+BASE = 'https://timeglobalstone.com/'
+DEPLOY = ROOT / 'deploy'
 PHONE, PHONE_SHOW = '+905538559956', '+90 553 855 99 56'
 WHATSAPP, WHATSAPP_SHOW = '905465305791', '+90 546 530 57 91'
 INSTAGRAM = 'https://www.instagram.com/time_global_stone/'
@@ -1067,18 +1073,71 @@ def main():
 </head><body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px">
 <p><a href="tr/">Türkçe</a> · <a href="en/">English</a> · <a href="ar/" lang="ar">العربية</a></p></body></html>
 """, encoding='utf-8', newline='\n')
-    (OUT / '404.html').write_text("""<!doctype html>
+    (OUT / '404.html').write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Page not found — Time Global Stone</title><link rel="icon" href="/Time_global_stone_Prices/assets/favicon.svg" type="image/svg+xml"></head>
+<title>Page not found — Time Global Stone</title><link rel="icon" href="{BASE}assets/favicon.svg" type="image/svg+xml"></head>
 <body style="font-family:system-ui,sans-serif;text-align:center;padding:80px 20px;color:#18202e;background:#f7f5f1">
 <h1 style="font-size:28px">Page not found · Sayfa bulunamadı · <span lang="ar">الصفحة غير موجودة</span></h1>
-<p><a href="/Time_global_stone_Prices/tr/">Türkçe</a> · <a href="/Time_global_stone_Prices/en/">English</a> · <a href="/Time_global_stone_Prices/ar/" lang="ar">العربية</a></p>
+<p><a href="{BASE}tr/">Türkçe</a> · <a href="{BASE}en/">English</a> · <a href="{BASE}ar/" lang="ar">العربية</a></p>
 </body></html>
 """, encoding='utf-8', newline='\n')
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n', encoding='utf-8', newline='\n')
     for f in [OUT / 'index.html'] + [q for lang in LANGS for q in (OUT / lang).rglob('index.html')]:
         f.write_text(file_friendly(f.read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
     print('built', ', '.join(LANGS), f'with {len(PRODUCTS)} product pages each')
+    make_deploy()
+
+
+HTACCESS = '''# Time Global Stone on Hostinger
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+Options -Indexes
+
+RewriteEngine On
+# Always use https and the address without www
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} ^www\\. [NC]
+RewriteCond %{HTTP_HOST} ^(?:www\\.)?(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml application/xml text/xml
+</IfModule>
+'''
+
+# Everything the website needs on the server; nothing else (no scripts, price lists or notes).
+DEPLOY_FILES = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', 'google01e9e9b315a193cb.html',
+                'assets/site.css', 'assets/site.js', 'assets/favicon.svg', 'assets/favicon-32.png',
+                'assets/apple-touch-icon.png', 'assets/icon-192.png', 'assets/icon-512.png',
+                'assets/icons/LICENSE-bootstrap-icons']
+DEPLOY_DIRS = list(LANGS) + ['img']
+
+
+def make_deploy():
+    """Fresh deploy/ folder and deploy.zip: upload the contents to Hostinger's public_html."""
+    if DEPLOY.exists():
+        shutil.rmtree(DEPLOY)
+    for f in DEPLOY_FILES:
+        (DEPLOY / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(OUT / f, DEPLOY / f)
+    for d in DEPLOY_DIRS:
+        shutil.copytree(OUT / d, DEPLOY / d)
+    (DEPLOY / '.htaccess').write_text(HTACCESS, encoding='utf-8', newline='\n')
+    files = sorted(q for q in DEPLOY.rglob('*') if q.is_file())
+    with zipfile.ZipFile(ROOT / 'deploy.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+        for q in files:
+            z.write(q, q.relative_to(DEPLOY).as_posix())
+    print(f'deploy/: {len(files)} files, deploy.zip ready')
 
 
 if __name__ == '__main__':

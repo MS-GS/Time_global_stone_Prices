@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ms-gs.github.io/Time_global_stone_Prices/sitemap.xml
+Sitemap: https://timeglobalstone.com/sitemap.xml

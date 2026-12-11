@@ -1,6 +1,6 @@
 # Time Global Stone website
 
-A static B2B website for Time Global Stone, a natural pebble producer in Bursa, Turkey, in Turkish, English and Arabic (RTL). Live at <https://ms-gs.github.io/Time_global_stone_Prices/>. Prices are not shown: buyers request a quote.
+A static B2B website for Time Global Stone, a natural pebble producer in Bursa, Turkey, in Turkish, English and Arabic (RTL). Address: <https://timeglobalstone.com/> (hosted on Hostinger; a copy also runs on GitHub Pages). Prices are not shown: buyers request a quote.
 
 ## How it is made
 
@@ -22,6 +22,10 @@ It writes the whole site into the repository root, then commit and push to publi
 | `img/` | Web-sized photos (originals in `assets/images/`) |
 
 To add a language, add it to `LANGS` and give every text block the same keys in that language.
+
+## Upload to Hostinger
+
+`python scripts/build_v2.py` also makes `deploy/` and `deploy.zip` with only the files the website needs, plus a `.htaccess` (https, no www, 404 page, caching). In Hostinger's File Manager, open `public_html`, upload `deploy.zip` and extract it there, so `index.html` sits directly in `public_html`. The address is `BASE` at the top of `scripts/build_v2.py`.
 
 ## Pages
 
